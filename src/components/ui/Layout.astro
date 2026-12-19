@@ -1,0 +1,38 @@
+---
+const { title = 'Rubén Villar - Portafolio', children } = Astro.props;
+---
+
+<header class="border-b border-border px-4 py-4 bg-background/80 backdrop-blur-sm sticky top-0 z-50">
+  <nav class="max-w-7xl mx-auto flex items-center justify-between gap-4" aria-label="Navegación principal">
+    <a href="/" class="font-bold text-xl tracking-tight text-foreground" aria-label="Rubén Villar - Inicio">
+      Rubén Villar
+    </a>
+    <ul class="flex items-center gap-6 text-sm font-medium" role="menubar">
+      <li role="none"><a href="/servicios" class="text-muted-foreground hover:text-foreground transition-colors" role="menuitem">Servicios</a></li>
+      <li role="none"><a href="/proyectos" class="text-muted-foreground hover:text-foreground transition-colors" role="menuitem">Proyectos</a></li>
+      <li role="none"><a href="/blog" class="text-muted-foreground hover:text-foreground transition-colors" role="menuitem">Blog</a></li>
+      <li role="none"><a href="/sobre-mi" class="text-muted-foreground hover:text-foreground transition-colors" role="menuitem">Sobre mí</a></li>
+      <li role="none"><a href="/contacto" class="btn-primary px-4 py-2 rounded-lg" role="menuitem">Contacto</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main-content" class="min-h-[calc(100vh-200px)]">
+  <slot />
+</main>
+
+<footer class="border-t border-border px-4 py-8 bg-background/80 backdrop-blur-sm">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+    <p>&copy; {new Date().getFullYear()} Rubén Villar. Todos los derechos reservados.</p>
+    <nav aria-label="Enlaces legales">
+      <ul class="flex items-center gap-4">
+        <li><a href="/privacidad" class="hover:text-foreground transition-colors">Privacidad</a></li>
+        <li><a href="/terminos" class="hover:text-foreground transition-colors">Términos</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style is:global>
+  /* Clases base movidas a global.css con @layer components */
+</style>

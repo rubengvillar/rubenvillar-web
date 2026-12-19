@@ -1,0 +1,91 @@
+{
+  "$schema": "https://schemas.copilot.microsoft.com/agent-registry/v1",
+  "project": "rubenvillar-web",
+  "description": "Registro de Skills y Agentes para la reconstrucción modular de rubenvillar-web",
+  "skills": {
+    "accessibility": "skills/accessibility/SKILL.md",
+    "api-and-interface-design": "skills/api-and-interface-design/SKILL.md",
+    "astro": "skills/astro/SKILL.md",
+    "browser-testing-with-devtools": "skills/browser-testing-with-devtools/SKILL.md",
+    "ci-cd-and-automation": "skills/ci-cd-and-automation/SKILL.md",
+    "code-review-and-quality": "skills/code-review-and-quality/SKILL.md",
+    "code-simplification": "skills/code-simplification/SKILL.md",
+    "composition-patterns": "skills/composition-patterns/SKILL.md",
+    "constraint-driven-development": "skills/constraint-driven-development/SKILL.md",
+    "context-engineering": "skills/context-engineering/SKILL.md",
+    "debugging-and-error-recovery": "skills/debugging-and-error-recovery/SKILL.md",
+    "deploy-to-vercel": "skills/deploy-to-vercel/SKILL.md",
+    "deprecation-and-migration": "skills/deprecation-and-migration/SKILL.md",
+    "documentation-and-adrs": "skills/documentation-and-adrs/SKILL.md",
+    "doubt-driven-development": "skills/doubt-driven-development/SKILL.md",
+    "feature-planner": "skills/feature-planner/SKILL.md",
+    "firebase-ai-logic-basics": "skills/firebase-ai-logic-basics/SKILL.md",
+    "firebase-app-hosting-basics": "skills/firebase-app-hosting-basics/SKILL.md",
+    "firebase-auth-basics": "skills/firebase-auth-basics/SKILL.md",
+    "firebase-basics": "skills/firebase-basics/SKILL.md",
+    "firebase-crashlytics": "skills/firebase-crashlytics/SKILL.md",
+    "firebase-data-connect": "skills/firebase-data-connect/SKILL.md",
+    "firebase-firestore": "skills/firebase-firestore/SKILL.md",
+    "firebase-hosting-basics": "skills/firebase-hosting-basics/SKILL.md",
+    "firebase-remote-config-basics": "skills/firebase-remote-config-basics/SKILL.md",
+    "firebase-security-rules-auditor": "skills/firebase-security-rules-auditor/SKILL.md",
+    "frontend-design": "skills/frontend-design/SKILL.md",
+    "frontend-ui-engineering": "skills/frontend-ui-engineering/SKILL.md",
+    "git-workflow-and-versioning": "skills/git-workflow-and-versioning/SKILL.md",
+    "idea-refine": "skills/idea-refine/SKILL.md",
+    "incremental-implementation": "skills/incremental-implementation/SKILL.md",
+    "interview-me": "skills/interview-me/SKILL.md",
+    "nodejs-backend-patterns": "skills/nodejs-backend-patterns/SKILL.md",
+    "nodejs-best-practices": "skills/nodejs-best-practices/SKILL.md",
+    "observability-and-instrumentation": "skills/observability-and-instrumentation/SKILL.md",
+    "performance-optimization": "skills/performance-optimization/SKILL.md",
+    "planning-and-task-breakdown": "skills/planning-and-task-breakdown/SKILL.md",
+    "portfolio-guidelines": "skills/portfolio-guidelines/SKILL.md",
+    "react-best-practices": "skills/react-best-practices/SKILL.md",
+    "security-and-hardening": "skills/security-and-hardening/SKILL.md",
+    "seo": "skills/seo/SKILL.md",
+    "shipping-and-launch": "skills/shipping-and-launch/SKILL.md",
+    "source-driven-development": "skills/source-driven-development/SKILL.md",
+    "spec-driven-development": "skills/spec-driven-development/SKILL.md",
+    "tailwind-css-patterns": "skills/tailwind-css-patterns/SKILL.md",
+    "test-driven-development": "skills/test-driven-development/SKILL.md",
+    "typescript-advanced-types": "skills/typescript-advanced-types/SKILL.md",
+    "using-agent-skills": "skills/using-agent-skills/SKILL.md",
+    "vite": "skills/vite/SKILL.md",
+    "vitest": "skills/vitest/SKILL.md",
+    "xcode-project-setup": "skills/xcode-project-setup/SKILL.md",
+    "zod": "skills/zod/SKILL.md"
+  },
+  "agents": [
+    {
+      "id": "feature-planner",
+      "name": "Planificador de Funcionalidades",
+      "description": "Guía el desarrollo de nuevas funcionalidades: descubrimiento → propuesta → consentimiento → ejecución.",
+      "tools": ["skill:feature-planner", "skill:incremental-implementation", "skill:spec-driven-development"]
+    },
+    {
+      "id": "incremental-implementation",
+      "name": "Implementador Incremental",
+      "description": "Ejecuta planes en porciones pequeñas (slices) con implementación + test + verificación + commit.",
+      "tools": ["skill:incremental-implementation", "skill:test-driven-development", "skill:constraint-driven-development"]
+    },
+    {
+      "id": "constraint-guardian",
+      "name": "Guardián de Restricciones",
+      "description": "Valida que los cambios cumplen CONSTRAINTS.md antes de integrar.",
+      "tools": ["skill:constraint-driven-development", "skill:code-review-and-quality"]
+    },
+    {
+      "id": "code-reviewer",
+      "name": "Revisor de Código",
+      "description": "Revisión automática multi-eje antes de merge.",
+      "tools": ["skill:code-review-and-quality", "skill:security-and-hardening", "skill:performance-optimization"]
+    },
+    {
+      "id": "documenter",
+      "name": "Documentador",
+      "description": "Registra decisiones técnicas (ADRs) y actualiza docs.",
+      "tools": ["skill:documentation-and-adrs", "skill:spec-driven-development"]
+    }
+  ]
+}

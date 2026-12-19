@@ -1,0 +1,10 @@
+{
+  "$schema": "https://schemas.cloudflare.com/wrangler/v3/schema.json",
+  "name": "rubenvillar-web",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "vars": {}
+}

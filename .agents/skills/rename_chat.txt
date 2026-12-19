@@ -1,0 +1,1 @@
+Configuración avanzada de pagos: Tailwind y Cloudinary

@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: hsl(271 76% 53%);
+  --color-primary-foreground: hsl(210 40% 98%);
+  --color-background: hsl(0 0% 100%);
+  --color-foreground: hsl(222 47% 11%);
+  --color-muted-foreground: hsl(215 16% 32%);
+  --color-border: hsl(214.3 31.8% 91.4%);
+}
+
+.dark {
+  --color-primary: hsl(271 80% 65%);
+  --color-primary-foreground: hsl(222 47% 11%);
+  --color-background: hsl(222 47% 11%);
+  --color-foreground: hsl(210 40% 98%);
+  --color-muted-foreground: hsl(215 20% 65%);
+  --color-border: hsl(217.2 32.6% 17.5%);
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium transition-all hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans;
+    color-scheme: light dark;
+  }
+}
+
+.prose {
+  font-family: 'EB Garamond', Georgia, serif;
+  max-width: 65ch;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+}
