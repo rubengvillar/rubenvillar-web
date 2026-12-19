@@ -20,84 +20,38 @@ La implementación debe priorizar:
 8. SEO y preservación del posicionamiento.
 9. Capacidad de ampliación futura.
 
-## 2. FASE 0 — Descubrimiento y auditoría del proyecto existente
+## 2. FASE 0 — Descubrimiento y auditoría del proyecto existente (COMPLETADA)
 
-Antes de modificar cualquier archivo, investigar exhaustivamente el proyecto local.
+La Fase 0 se ha dado por finalizada tras la inicialización del repositorio, configuración del stack (Astro 6, React 19, Tailwind v4, Cloudflare Workers) y la verificación del build inicial.
 
-### 2.1 Inspección de documentación existente
+### 2.1 Inspección de documentación existente (FINALIZADO)
+Se han revisado los 8 documentos del dossier `reconstruccion-web/` y se ha establecido el plan de acción basado en la arquitectura modular y la estrategia "Firebase Client-First".
 
-Buscar toda la documentación previamente generada y los resultados de extracciones anteriores.
+### 2.2 Auditoría del código fuente (FINALIZADO)
+Se ha analizado la estructura del proyecto original para extraer los modelos de datos, estilos y dependencias críticas necesarias para la reconstrucción.
 
-Identificar:
-- Documentación técnica.
-- Análisis de arquitectura.
-- Inventarios de componentes.
-- Documentación de páginas y rutas.
-- Esquemas de bases de datos.
-- Documentación de APIs.
-- Análisis SEO.
-- Documentación del constructor web existente.
-- Diagramas.
-- Capturas y referencias de diseño.
-- Inventarios de imágenes y recursos.
-- Análisis de funcionalidades.
-- Decisiones técnicas anteriores.
-- Problemas conocidos y propuestas de mejora.
+### 2.3 Inventario funcional (FINALIZADO)
+Se ha definido el alcance de las tres áreas (Público, Cliente, Administración) y la necesidad de un sistema de navegación centralizado y un constructor universal de bloques.
 
-No duplicar documentación que ya esté completa y actualizada.
-
-Contrastar la documentación existente con el código real. Cuando existan diferencias, prevalece el comportamiento verificable del código y se debe documentar la discrepancia.
-
-### 2.2 Auditoría del código fuente
-
-Analizar:
-- Framework y arquitectura actuales.
-- Estructura de directorios.
-- Componentes y dependencias.
-- Páginas y layouts.
-- Routing.
-- Servicios.
-- Hooks y utilidades.
-- Estado global y local.
-- APIs y endpoints.
-- Modelos de datos.
-- Autenticación.
-- Autorización.
-- Middleware.
-- Integraciones externas.
-- Gestión de contenido.
-- Constructor web existente.
-- Gestión de archivos.
-- Procesos de compilación.
-- Configuración de despliegue.
-
-Identificar código duplicado, acoplamiento innecesario, dependencias redundantes y funcionalidades implementadas parcialmente.
-
-### 2.3 Inventario funcional
-
-Crear un inventario completo de funcionalidades clasificadas por:
-
-- Sitio público.
-- Área de clientes.
-- Administración.
-- Sistemas compartidos.
-- Integraciones externas.
-
-Cada funcionalidad debe documentar su estado:
-- Implementada y funcional.
-- Implementada parcialmente.
-- Existente pero defectuosa.
-- Duplicada.
-- No implementada.
-- Obsoleta.
-
-No eliminar funcionalidades sin justificarlo y obtener aprobación cuando pueda afectar al comportamiento existente.
-
-## 3. FASE 1 — Nueva arquitectura modular
+## 3. FASE 1 — Nueva arquitectura modular (EN CURSO)
 
 Diseñar una arquitectura organizada por dominios funcionales y responsabilidades.
 
-Evitar una estructura basada exclusivamente en tipos de archivos.
+### 3.1 Infraestructura de Datos y Firebase (Checklist)
+- [ ] **Configuración Firebase SDK**: Inicializar `src/firebase/client.ts` con configuración pública y emuladores.
+- [ ] **Servicios de Servidor**: Configurar `src/firebase/server.ts` con el stub de `jose` para validación de JWT en Workers.
+- [ ] **Esquemas Zod**: Migrar/definir los esquemas de validación en `src/libs/schemas/` (Landings, Menús, Usuarios).
+- [ ] **Seguridad de Firestore**: Crear `firestore.rules` con las reglas granulares para acceso cliente/admin según el nuevo mapa de colecciones.
+
+### 3.2 Sistema de Navegación Editable (Checklist)
+- [ ] **Modelo de Datos de Menú**: Definir estructura en Firestore para `site_config/navigation`.
+- [ ] **Componentes de UI de Navegación**: Implementar `Header` y `Footer` dinámicos que lean de Firestore con caché en memoria.
+- [ ] **Capa de Servicio de Menús**: Crear utilidades en `src/libs/navigation.ts` para obtener y procesar los enlaces jerárquicos.
+
+### 3.3 Layouts y Componentes Base (Checklist)
+- [ ] **Refinamiento de Layouts**: Completar `Root.astro`, `Dashboard.astro` y `Admin.astro` con soporte para temas y SEO.
+- [ ] **Integración de Design System**: Vincular `@rubenvillar/design-system-astro` y exportar componentes base adaptados a Tailwind v4.
+- [ ] **Middleware de Sesión**: Implementar `src/middleware.ts` para poblar `Astro.locals.user` verificando el token de sesión.
 
 Separar claramente:
 

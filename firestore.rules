@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Funciones auxiliares para seguridad
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Colecciones públicas (leer sin autenticación si cumplen criterios)
+    match /articles/{articleId} {
+      allow read: if resource.data.status == 'published';
+      allow write: if isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow read: if resource.data.isPublished == true;
+      allow write: if isAdmin();
+    }
+
+    // Colecciones de usuario (acceso restringido al dueño o admin)
+    match /users/{userId} {
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // Resto de colecciones (bloqueadas por defecto)
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
