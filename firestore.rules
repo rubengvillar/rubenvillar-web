@@ -9,7 +9,7 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return isSignedIn() && request.auth.token.role == 'admin';
     }
 
     function isOwner(userId) {
@@ -27,6 +27,21 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /landing_pages/{pageId} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /site_config/{configId} {
+      allow read: if true; // Configuración pública (nav, footer, etc)
+      allow write: if isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow read: if isOwner(resource.data.clientId) || isAdmin() || (resource.data.isPublic == true && resource.data.clientAgreedToPublish == true);
+      allow write: if isAdmin();
+    }
+
     // Colecciones de usuario (acceso restringido al dueño o admin)
     match /users/{userId} {
       allow read, write: if isOwner(userId) || isAdmin();
@@ -38,9 +53,65 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Resto de colecciones (bloqueadas por defecto)
+    match /landing_pages/{pageId} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow read: if isOwner(resource.data.clientId) || isAdmin() || (resource.data.isPublic == true && resource.data.clientAgreedToPublish == true);
+      allow write: if isAdmin();
+    }
+
+    match /site_config/{configId} {
+      allow read: if true; // Configuración pública como navegación, footer, etc.
+      allow write: if isAdmin();
+    }
+
+    match /technologies/{techId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /tags/{tagId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if isSignedIn() 
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.content.size() > 0 
+        && request.resource.data.content.size() <= 2000;
+      allow update, delete: if isAdmin() || isOwner(resource.data.userId);
+    }
+
+    match /threads/{threadId} {
+      allow read: if isAdmin() || isOwner(get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.clientId);
+      allow write: if isAdmin();
+    }
+
+    match /milestones/{milestoneId} {
+      allow read: if isAdmin() || isOwner(get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.clientId);
+      allow write: if isAdmin();
+    }
+
+    match /service_categories/{catId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin() || (isOwner(resource.data.userId) && request.resource.data.status == 'cancelled');
+      allow delete: if isAdmin();
+    }
+
+    // Bloquear todo por defecto
     match /{document=**} {
-      allow read, write: if isAdmin();
+      allow read, write: if false;
     }
   }
 }

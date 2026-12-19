@@ -1,0 +1,17 @@
+---
+import { getNavigation } from '@/libs/services/navigation';
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="border-t border-border px-4 py-8 bg-background/80 backdrop-blur-sm mt-auto">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+    <p>&copy; {currentYear} Rubén Villar. Todos los derechos reservados.</p>
+    <nav aria-label="Enlaces legales">
+      <ul class="flex items-center gap-4">
+        <li><a href="/privacidad" class="hover:text-foreground transition-colors">Privacidad</a></li>
+        <li><a href="/terminos" class="hover:text-foreground transition-colors">Términos</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>

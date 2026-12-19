@@ -38,9 +38,9 @@ Se ha definido el alcance de las tres áreas (Público, Cliente, Administración
 Diseñar una arquitectura organizada por dominios funcionales y responsabilidades.
 
 ### 3.1 Infraestructura de Datos y Firebase (Checklist)
-- [ ] **Configuración Firebase SDK**: Inicializar `src/firebase/client.ts` con configuración pública y emuladores.
-- [ ] **Servicios de Servidor**: Configurar `src/firebase/server.ts` con el stub de `jose` para validación de JWT en Workers.
-- [ ] **Esquemas Zod**: Migrar/definir los esquemas de validación en `src/libs/schemas/` (Landings, Menús, Usuarios).
+- [x] **Configuración Firebase SDK**: Inicializar `src/firebase/client.ts` con configuración pública y emuladores.
+- [x] **Servicios de Servidor**: Configurar `src/firebase/server.ts` con el stub de `jose` para validación de JWT en Workers.
+- [x] **Esquemas Zod**: Migrar/definir los esquemas de validación en `src/libs/schemas/` (Landings, Menús, Usuarios).
 - [ ] **Seguridad de Firestore**: Crear `firestore.rules` con las reglas granulares para acceso cliente/admin según el nuevo mapa de colecciones.
 
 ### 3.2 Sistema de Navegación Editable (Checklist)

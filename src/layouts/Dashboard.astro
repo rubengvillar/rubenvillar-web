@@ -1,0 +1,25 @@
+---
+import Header from '@/components/ui/Header.astro';
+import Footer from '@/components/ui/Footer.astro';
+
+interface Props {
+  title?: string;
+}
+
+const { title = 'Dashboard - Rubén Villar' } = Astro.props;
+---
+
+<Header />
+<div class="flex min-h-screen bg-muted/30">
+  <aside class="w-64 border-r border-border bg-background hidden md:block">
+    <nav class="p-4 space-y-2">
+      <a href="/cliente" class="block px-4 py-2 rounded-md hover:bg-accent transition-colors">Resumen</a>
+      <a href="/cliente/proyectos" class="block px-4 py-2 rounded-md hover:bg-accent transition-colors">Mis Proyectos</a>
+      <a href="/cliente/citas" class="block px-4 py-2 rounded-md hover:bg-accent transition-colors">Mis Citas</a>
+    </nav>
+  </aside>
+  <main class="flex-1 p-8">
+    <slot />
+  </main>
+</div>
+<Footer />
