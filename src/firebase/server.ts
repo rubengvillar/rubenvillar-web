@@ -11,7 +11,7 @@ const JWKS = createRemoteJWKSet(
  * No depende de firebase-admin, compatible con Cloudflare Workers.
  */
 export async function verifyIdToken(token: string) {
-  const projectId = import.meta.env.PUBLIC_FIREBASE_PROJECT_ID;
+  const projectId = import.meta.env["PUBLIC_FIREBASE_PROJECT_ID"];
   
   try {
     const { payload } = await jwtVerify(token, JWKS, {
@@ -21,8 +21,8 @@ export async function verifyIdToken(token: string) {
 
     return {
       uid: payload.sub as string,
-      email: payload.email as string,
-      role: (payload.role as string) || "client",
+      email: payload["email"] as string,
+      role: ((payload["role"] as string) === 'admin' ? 'admin' : 'client'),
       ...payload
     };
   } catch (error) {

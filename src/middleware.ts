@@ -17,8 +17,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       context.locals.user = {
         uid: payload.sub as string,
         email: payload["email"] as string,
-        // El rol se puede extraer de custom claims si existen
-        role: (payload["role"] as string) || "client", 
+        role: ((payload["role"] as string) === 'admin' ? 'admin' : 'client'), 
       };
     } catch (e) {
       console.error("JWT verification failed:", e);

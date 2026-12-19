@@ -8,7 +8,7 @@ export const UserSchema = z.object({
   role: UserRoleSchema,
   name: z.string().optional(),
   photoURL: z.string().url().optional(),
-  billingData: z.record(z.any()).optional(),
+  billingData: z.record(z.string(), z.any()).optional(),
   createdAt: z.date().optional(),
 });
 
