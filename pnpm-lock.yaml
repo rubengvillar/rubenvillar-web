@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@rubenvillar/design-system-astro': link:../design-system-astro
+
 importers:
 
   .:
@@ -18,8 +21,8 @@ importers:
         specifier: ^3.7.3
         version: 3.7.8
       '@rubenvillar/design-system-astro':
-        specifier: ^4.0.7
-        version: 4.0.7(astro@6.4.8(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.32.0)(rollup@4.71.1)(supports-color@10.2.2)(yaml@2.9.1))(tailwindcss@4.3.5)
+        specifier: link:../design-system-astro
+        version: link:../design-system-astro
       '@tailwindcss/typography':
         specifier: ^0.5.4
         version: 0.5.20(tailwindcss@4.3.5)
@@ -1873,13 +1876,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@rubenvillar/design-system-astro@4.0.7':
-    resolution: {integrity: sha512-X71r0q8z9WR8oWopFIkTRwKbrKMAhS6g2fc6U6hyByOTcTH1yNKCaE0ZCtGzUeXYkVNt7gzDf4U6Lbk6XaCBzQ==}
-    hasBin: true
-    peerDependencies:
-      astro: ^4.0.0 || ^5.0.0 || ^6.0.0
-      tailwindcss: ^3.0.0 || ^4.0.0
-
   '@shikijs/core@4.6.1':
     resolution: {integrity: sha512-uYEPnOiM5pR40dS6J1GpG3iL36M3VW884FTArGwI9rDqo9rYcEVyHhNHxiXVh/z0K3kcUC/m3cBVlQtzGCO/Ig==}
     engines: {node: '>=20'}
@@ -2217,10 +2213,6 @@ packages:
 
   asynckit@0.4.0:
     resolution: {integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==}
-
-  axe-core@4.14.1:
-    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
-    engines: {node: '>=4'}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -3398,9 +3390,6 @@ packages:
 
   tailwind-merge@2.6.2:
     resolution: {integrity: sha512-o2TX9QB8K2cfaJYgMwv96uAUQK5SqpRJHD2vGDK5nyF/tk9PQTZFpwgsDsySQjlIbYdZ6ZDkk5W+bSuWSe92AA==}
-
-  tailwind-merge@3.7.3:
-    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
 
   tailwindcss@4.2.3:
     resolution: {integrity: sha512-fA/NX5gMf0ooCLISgB0wScaWgaj6rjTN2SVAwleURjiya7ITNkV+VMmoHtKkldP6CIZoYCZyxb8zP/e2TWoEtQ==}
@@ -5515,14 +5504,6 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.71.1':
     optional: true
 
-  '@rubenvillar/design-system-astro@4.0.7(astro@6.4.8(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.32.0)(rollup@4.71.1)(supports-color@10.2.2)(yaml@2.9.1))(tailwindcss@4.3.5)':
-    dependencies:
-      astro: 6.4.8(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.32.0)(rollup@4.71.1)(supports-color@10.2.2)(yaml@2.9.1)
-      axe-core: 4.14.1
-      clsx: 2.1.1
-      tailwind-merge: 3.7.3
-      tailwindcss: 4.3.5
-
   '@shikijs/core@4.6.1':
     dependencies:
       '@shikijs/primitive': 4.6.1
@@ -5951,8 +5932,6 @@ snapshots:
       - yaml
 
   asynckit@0.4.0: {}
-
-  axe-core@4.14.1: {}
 
   axobject-query@4.1.0: {}
 
@@ -7515,8 +7494,6 @@ snapshots:
       sax: 1.6.1
 
   tailwind-merge@2.6.2: {}
-
-  tailwind-merge@3.7.3: {}
 
   tailwindcss@4.2.3: {}
 

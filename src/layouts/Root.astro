@@ -1,20 +1,10 @@
 ---
+import { Root } from '@rubenvillar/design-system-astro';
 import '../styles/global.css';
-import Layout from '../components/ui/Layout.astro';
 
-const { title = 'Rubén Villar - Portafolio', dark } = Astro.props;
+const { title = 'Rubén Villar - Portafolio', description, seo } = Astro.props;
 ---
 
-<html lang="es" class={dark ? 'dark' : ''}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content="Portafolio web de Rubén Villar" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="theme-color" content="#2563eb" />
-  </head>
-  <body class="bg-background text-foreground">
-    <Layout title={title} />
-  </body>
-</html>
+<Root title={title} description={description} seo={seo}>
+  <slot />
+</Root>

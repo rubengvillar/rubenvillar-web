@@ -41,17 +41,17 @@ Diseñar una arquitectura organizada por dominios funcionales y responsabilidade
 - [x] **Configuración Firebase SDK**: Inicializar `src/firebase/client.ts` con configuración pública y emuladores.
 - [x] **Servicios de Servidor**: Configurar `src/firebase/server.ts` con el stub de `jose` para validación de JWT en Workers.
 - [x] **Esquemas Zod**: Migrar/definir los esquemas de validación en `src/libs/schemas/` (Landings, Menús, Usuarios).
-- [ ] **Seguridad de Firestore**: Crear `firestore.rules` con las reglas granulares para acceso cliente/admin según el nuevo mapa de colecciones.
+- [x] **Seguridad de Firestore**: Crear `firestore.rules` con las reglas granulares para acceso cliente/admin según el nuevo mapa de colecciones.
 
 ### 3.2 Sistema de Navegación Editable (Checklist)
-- [ ] **Modelo de Datos de Menú**: Definir estructura en Firestore para `site_config/navigation`.
-- [ ] **Componentes de UI de Navegación**: Implementar `Header` y `Footer` dinámicos que lean de Firestore con caché en memoria.
-- [ ] **Capa de Servicio de Menús**: Crear utilidades en `src/libs/navigation.ts` para obtener y procesar los enlaces jerárquicos.
+- [x] **Modelo de Datos de Menú**: Definir estructura en Firestore para `site_config/navigation`.
+- [x] **Componentes de UI de Navegación**: Implementar `Header` y `Footer` dinámicos que lean de Firestore con caché en memoria.
+- [x] **Capa de Servicio de Menús**: Crear utilidades en `src/libs/navigation.ts` para obtener y procesar los enlaces jerárquicos.
 
 ### 3.3 Layouts y Componentes Base (Checklist)
-- [ ] **Refinamiento de Layouts**: Completar `Root.astro`, `Dashboard.astro` y `Admin.astro` con soporte para temas y SEO.
-- [ ] **Integración de Design System**: Vincular `@rubenvillar/design-system-astro` y exportar componentes base adaptados a Tailwind v4.
-- [ ] **Middleware de Sesión**: Implementar `src/middleware.ts` para poblar `Astro.locals.user` verificando el token de sesión.
+- [x] **Refinamiento de Layouts**: Completar `Root.astro`, `Dashboard.astro` y `Admin.astro` con soporte para temas y SEO.
+- [x] **Integración de Design System**: Vincular `@rubenvillar/design-system-astro` y exportar componentes base adaptados a Tailwind v4.
+- [x] **Middleware de Sesión**: Implementar `src/middleware.ts` para poblar `Astro.locals.user` verificando el token de sesión.
 
 Separar claramente:
 
