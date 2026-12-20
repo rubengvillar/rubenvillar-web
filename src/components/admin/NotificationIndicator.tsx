@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { getNotifications } from '@/libs/services/messages';
 
 export default function NotificationIndicator() {

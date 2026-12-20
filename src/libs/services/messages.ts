@@ -1,6 +1,6 @@
 import { collection, addDoc, getDocs, doc, updateDoc, query, where, orderBy } from 'firebase/firestore';
 import { db } from '@/firebase/client';
-import { MessageSchema, NotificationSchema, type Message, type Notification } from '@/libs/schemas/messages/msg.schema';
+import { type Message, type Notification } from '@/libs/schemas/messages/msg.schema';
 
 // Colecciones
 const MESSAGES_COL = 'messages';

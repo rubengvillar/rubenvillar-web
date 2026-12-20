@@ -1,0 +1,18 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import BlockComposer from '@/components/admin/BlockComposer';
+import { getPageContent, savePageContent } from '@/libs/services/content';
+
+const pageId = 'home'; // Por ahora usamos una página fija
+const initialBlocks = await getPageContent(pageId) || [];
+---
+
+<AdminLayout title="Constructor Web">
+  <h1 class="text-2xl font-bold mb-6">Constructor Web</h1>
+  <BlockComposer 
+    client:load 
+    initialBlocks={initialBlocks} 
+    pageId={pageId} 
+    onSave={savePageContent} 
+  />
+</AdminLayout>
