@@ -15,7 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "generate-types": "wrangler types",
-    "wrangler:dev": "wrangler dev --port 8788 --ip 127.0.0.1 --inspector-port 9230"
+    "w:dev": "wrangler dev --port 8788 --ip 127.0.0.1 --inspector-port 9230"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.7.0",

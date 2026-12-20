@@ -25,3 +25,13 @@ export const NavigationSchema = z.object({
 });
 
 export type Navigation = z.infer<typeof NavigationSchema>;
+
+export const DEFAULT_NAVIGATION: Navigation = {
+  items: [
+    { id: '1', label: 'Servicios', href: '/servicios' },
+    { id: '2', label: 'Proyectos', href: '/proyectos' },
+    { id: '3', label: 'Blog', href: '/blog' },
+    { id: '4', label: 'Sobre mí', href: '/sobre-mi' },
+    { id: '5', label: 'Contacto', href: '/contacto' }
+  ]
+};
