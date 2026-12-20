@@ -1,0 +1,30 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import { Card, CardHeader, CardTitle, CardContent } from '@rubenvillar/design-system-astro';
+import { getStats } from '@/libs/services/stats';
+
+const stats = await getStats().catch(() => ({ users: 0, projects: 0, articles: 0, appointments: 0 }));
+---
+
+<AdminLayout title="Dashboard Administrativo">
+  <h1 class="text-2xl font-bold mb-6">Dashboard</h1>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <Card>
+      <CardHeader><CardTitle>Usuarios</CardTitle></CardHeader>
+      <CardContent><p class="text-3xl font-bold">{stats.users}</p></CardContent>
+    </Card>
+    <Card>
+      <CardHeader><CardTitle>Proyectos</CardTitle></CardHeader>
+      <CardContent><p class="text-3xl font-bold">{stats.projects}</p></CardContent>
+    </Card>
+    <Card>
+      <CardHeader><CardTitle>Artículos</CardTitle></CardHeader>
+      <CardContent><p class="text-3xl font-bold">{stats.articles}</p></CardContent>
+    </Card>
+    <Card>
+      <CardHeader><CardTitle>Citas</CardTitle></CardHeader>
+      <CardContent><p class="text-3xl font-bold">{stats.appointments}</p></CardContent>
+    </Card>
+  </div>
+</AdminLayout>
