@@ -1,0 +1,19 @@
+---
+import { COMPONENT_REGISTRY } from './registry';
+
+interface Props {
+  blocks: { type: keyof typeof COMPONENT_REGISTRY; props: any }[];
+}
+
+const { blocks } = Astro.props;
+---
+
+{blocks.map((block) => {
+  const RegistryItem = COMPONENT_REGISTRY[block.type];
+  if (!RegistryItem) {
+    console.warn(`Bloque no encontrado: ${block.type}`);
+    return null;
+  }
+  const Component = RegistryItem.component;
+  return <Component {...block.props} />;
+})}

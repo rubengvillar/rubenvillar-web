@@ -6,8 +6,8 @@ Detalle importante: Marcar este checklist y todos los check de cada fase complet
 - [x] Fase 1 – Nueva arquitectura modular
 - [x] Fase 2 – Sistema de navegación completamente editable
 - [x] Fase 3 – Administración unificada por áreas
-- [ ] Fase 4 – Dashboard administrativo y estadísticas
-- [ ] Fase 5 – Sistema centralizado de mensajes y notificaciones
+- [x] Fase 4 – Dashboard administrativo y estadísticas
+- [x] Fase 5 – Sistema centralizado de mensajes y notificaciones
 - [ ] Fase 6 – Constructor web universal basado en bloques
 - [ ] Fase 7 – Rediseño integral de UI/UX
 - [ ] Fase 8 – Rendimiento y optimización
