@@ -22,36 +22,17 @@ La implementación debe priorizar:
 
 ## 2. FASE 0 — Descubrimiento y auditoría del proyecto existente (COMPLETADA)
 
-La Fase 0 se ha dado por finalizada tras la inicialización del repositorio, configuración del stack (Astro 6, React 19, Tailwind v4, Cloudflare Workers) y la verificación del build inicial.
+- [x] 2.1 Inspección de documentación existente.
+- [x] 2.2 Auditoría del código fuente.
+- [x] 2.3 Inventario funcional.
 
-### 2.1 Inspección de documentación existente (FINALIZADO)
-Se han revisado los 8 documentos del dossier `reconstruccion-web/` y se ha establecido el plan de acción basado en la arquitectura modular y la estrategia "Firebase Client-First".
+## 3. FASE 1 — Nueva arquitectura modular (COMPLETADA)
 
-### 2.2 Auditoría del código fuente (FINALIZADO)
-Se ha analizado la estructura del proyecto original para extraer los modelos de datos, estilos y dependencias críticas necesarias para la reconstrucción.
+- [x] 3.1 Infraestructura de Datos y Firebase (SDK, Servidor, Esquemas, Reglas).
+- [x] 3.2 Sistema de Navegación Editable (Modelo, Componentes UI, Capa de servicio).
+- [x] 3.3 Layouts y Componentes Base (Layouts, Design System, Middleware).
 
-### 2.3 Inventario funcional (FINALIZADO)
-Se ha definido el alcance de las tres áreas (Público, Cliente, Administración) y la necesidad de un sistema de navegación centralizado y un constructor universal de bloques.
-
-## 3. FASE 1 — Nueva arquitectura modular (EN CURSO)
-
-Diseñar una arquitectura organizada por dominios funcionales y responsabilidades.
-
-### 3.1 Infraestructura de Datos y Firebase (Checklist)
-- [x] **Configuración Firebase SDK**: Inicializar `src/firebase/client.ts` con configuración pública y emuladores.
-- [x] **Servicios de Servidor**: Configurar `src/firebase/server.ts` con el stub de `jose` para validación de JWT en Workers.
-- [x] **Esquemas Zod**: Migrar/definir los esquemas de validación en `src/libs/schemas/` (Landings, Menús, Usuarios).
-- [x] **Seguridad de Firestore**: Crear `firestore.rules` con las reglas granulares para acceso cliente/admin según el nuevo mapa de colecciones.
-
-### 3.2 Sistema de Navegación Editable (Checklist)
-- [x] **Modelo de Datos de Menú**: Definir estructura en Firestore para `site_config/navigation`.
-- [x] **Componentes de UI de Navegación**: Implementar `Header` y `Footer` dinámicos que lean de Firestore con caché en memoria.
-- [x] **Capa de Servicio de Menús**: Crear utilidades en `src/libs/navigation.ts` para obtener y procesar los enlaces jerárquicos.
-
-### 3.3 Layouts y Componentes Base (Checklist)
-- [x] **Refinamiento de Layouts**: Completar `Root.astro`, `Dashboard.astro` y `Admin.astro` con soporte para temas y SEO.
-- [x] **Integración de Design System**: Vincular `@rubenvillar/design-system-astro` y exportar componentes base adaptados a Tailwind v4.
-- [x] **Middleware de Sesión**: Implementar `src/middleware.ts` para poblar `Astro.locals.user` verificando el token de sesión.
+### Detalle de la arquitectura (FASE 1)
 
 Separar claramente:
 
@@ -122,552 +103,197 @@ Las tres áreas deben compartir componentes, estilos y servicios cuando correspo
 
 ## 4. FASE 2 — Sistema de navegación completamente editable
 
-Implementar un sistema centralizado para gestionar todos los menús.
+Implementar un sistema centralizado para gestionar todos los menús de manera administrativa.
 
-Debe existir administración independiente para:
-
-1. Menú público.
-2. Menú de clientes.
-3. Menú administrativo.
-
-### 4.1 Características
-
-Cada menú debe permitir:
-
-- Crear elementos.
-- Editar elementos.
-- Eliminar elementos.
-- Reordenar mediante drag and drop.
-- Crear submenús.
-- Definir jerarquías.
-- Configurar iconos.
-- Configurar etiquetas.
-- Definir enlaces internos y externos.
-- Configurar apertura en nueva pestaña.
-- Activar o desactivar elementos.
-- Configurar visibilidad por rol o permiso.
-- Definir condiciones de visualización.
-- Crear enlaces personalizados.
-
-### 4.2 Enlaces predeterminados
-
-Todos los menús deben incluir una configuración inicial con los enlaces y secciones que ya existen en el proyecto.
-
-Estos enlaces deben estar registrados como valores iniciales editables, no como elementos rígidamente codificados en los componentes de navegación.
-
-La modificación de un menú no debe requerir modificar código fuente.
-
-Implementar:
-- Configuración inicial.
-- Persistencia en base de datos.
-- Validación de destinos.
-- Protección contra enlaces inseguros.
-- Caché e invalidación eficiente.
-- Mecanismo de recuperación de configuración predeterminada.
-
-Si un menú no tiene configuración personalizada, debe utilizar automáticamente sus valores predeterminados.
+### Checklist (FASE 2)
+- [ ] **4.1 Gestión administrativa de menús**
+    - [ ] Crear interfaz de administración para menús (Público, Cliente, Admin).
+    - [ ] Implementar acciones CRUD para ítems de menú.
+    - [ ] Implementar lógica de reordenamiento (drag and drop).
+    - [ ] Definir lógica de visibilidad por roles y permisos.
+- [ ] **4.2 Persistencia y Validación**
+    - [ ] Crear esquema Firestore para la configuración de menús.
+    - [ ] Implementar validación de destinos (enlaces internos/externos, seguridad).
+- [ ] **4.3 Optimización y Valores Predeterminados**
+    - [ ] Configurar caché de navegación e invalidación eficiente.
+    - [ ] Implementar mecanismo de carga de valores predeterminados.
 
 ## 5. FASE 3 — Administración unificada por áreas
 
 Rediseñar la administración para organizar todas las funcionalidades por dominios y áreas de trabajo.
 
-Evitar una administración con demasiadas secciones independientes y herramientas dispersas.
-
-Agrupar funcionalidades relacionadas en módulos coherentes.
-
-Ejemplo de organización:
-
-### Dashboard
-- Resumen general.
-- Estadísticas.
-- Actividad reciente.
-- Notificaciones.
-- Alertas.
-- Accesos rápidos.
-
-### Gestión de clientes
-- Clientes.
-- Perfiles.
-- Solicitudes.
-- Actividad.
-- Historial.
-- Permisos.
-
-### Contenido y sitio web
-- Páginas.
-- Constructor visual.
-- Entradas y publicaciones.
-- Categorías.
-- Recursos multimedia.
-- Menús.
-- SEO.
-
-### Comunicación
-- Bandeja de mensajes.
-- Conversaciones.
-- Notificaciones.
-- Comunicaciones enviadas.
-- Configuración de canales.
-
-### Sistema
-- Usuarios administrativos.
-- Roles y permisos.
-- Configuración general.
-- Integraciones.
-- Auditoría.
-- Rendimiento.
-- Seguridad.
-
-La organización definitiva debe basarse en las funcionalidades reales encontradas durante la auditoría.
-
-No crear secciones vacías sin funcionalidades reales.
+### Checklist (FASE 3)
+- [ ] **5.1 Diseño estructural**
+    - [ ] Definir esquema de organización (Dashboard, Gestión de clientes, Contenido, Comunicación, Sistema).
+    - [ ] Diseñar layout unificado para el área administrativa.
+- [ ] **5.2 Implementación**
+    - [ ] Migrar funcionalidades existentes a la nueva estructura de carpetas.
+    - [ ] Implementar navegación administrativa centralizada.
 
 ## 6. FASE 4 — Dashboard administrativo y estadísticas
 
 La página principal de administración debe convertirse en un centro de control.
 
-Mostrar información relevante del estado general de la plataforma.
-
-### 6.1 Estadísticas
-
-Identificar qué datos están disponibles y cuáles pueden calcularse de manera confiable.
-
-Posibles indicadores:
-- Usuarios registrados.
-- Clientes activos.
-- Nuevos registros.
-- Sesiones y actividad.
-- Solicitudes recibidas.
-- Solicitudes pendientes.
-- Mensajes sin leer.
-- Notificaciones pendientes.
-- Contenido publicado.
-- Páginas existentes.
-- Actividad reciente.
-- Errores del sistema.
-- Estado de integraciones.
-
-### 6.2 Visualizaciones
-
-Implementar:
-- Tarjetas de indicadores.
-- Gráficos temporales.
-- Comparaciones de períodos.
-- Distribuciones.
-- Actividad reciente.
-- Alertas relevantes.
-
-Permitir filtrar por período cuando tenga sentido.
-
-No inventar estadísticas ni generar métricas basadas en datos inexistentes.
-
-### 6.3 Rendimiento
-
-Las estadísticas no deben ralentizar el dashboard.
-
-Utilizar:
-- Consultas optimizadas.
-- Agregaciones cuando sean necesarias.
-- Caché.
-- Actualización controlada.
-- Paginación.
-- Carga diferida.
-
-Evitar ejecutar múltiples consultas redundantes cada vez que se abre la administración.
+### Checklist (FASE 4)
+- [ ] **6.1 Identificación de métricas**
+    - [ ] Auditar indicadores disponibles en Firestore.
+    - [ ] Definir lógica de cálculo para métricas clave.
+- [ ] **6.2 Implementación visual**
+    - [ ] Desarrollar componentes de visualización (Tarjetas, Gráficos).
+    - [ ] Implementar filtros temporales y gestión de rendimiento (caché/carga diferida).
 
 ## 7. FASE 5 — Sistema centralizado de mensajes y notificaciones
 
-Crear un sistema común de comunicación para toda la plataforma.
-
-### 7.1 Mensajes
-
-Centralizar los mensajes provenientes de los diferentes módulos y canales existentes.
-
-Implementar:
-- Bandeja de entrada.
-- Conversaciones.
-- Historial.
-- Estados de lectura.
-- Remitentes y destinatarios.
-- Categorías.
-- Búsqueda.
-- Filtros.
-- Priorización.
-- Contexto de origen.
-- Enrutamiento al módulo correspondiente.
-
-Los mensajes deben mantener su relación con el usuario, cliente, solicitud o entidad de origen.
-
-### 7.2 Notificaciones
-
-Crear un servicio centralizado de notificaciones.
-
-Características:
-- Notificaciones internas.
-- Contador de pendientes.
-- Marcar como leídas.
-- Marcar todas como leídas.
-- Historial.
-- Categorías.
-- Prioridades.
-- Preferencias del usuario.
-- Enlaces a la funcionalidad correspondiente.
-- Control de duplicados.
-- Persistencia.
-
-Definir eventos comunes para que cualquier módulo pueda generar notificaciones sin implementar su propia infraestructura.
-
-### 7.3 Integración con las áreas
-
-El sistema debe funcionar tanto en administración como en el área de clientes.
-
-Cada usuario debe recibir únicamente los mensajes y notificaciones que tenga autorización para consultar.
-
-La administración debe poder gestionar las comunicaciones según sus permisos.
-
-Evitar duplicar mensajes y notificaciones cuando varios módulos reaccionen al mismo evento.
+### Checklist (FASE 5)
+- [ ] **7.1 Mensajería**
+    - [ ] Diseñar modelo de datos (Bandeja, Conversaciones, Estados).
+    - [ ] Implementar servicios backend (CRUD, Enrutamiento).
+- [ ] **7.2 Notificaciones**
+    - [ ] Implementar servicio de notificaciones (Eventos, Persistencia).
+    - [ ] Integrar UI (Contador, Dropdown, Vistas).
 
 ## 8. FASE 6 — Constructor web universal basado en bloques
 
-Esta es una de las funcionalidades principales de la reconstrucción.
-
-El proyecto ya dispone de un constructor web, pero su alcance es limitado y no permite administrar toda la web.
-
-Se debe auditar y reutilizar su implementación, ampliándola hasta convertirla en un constructor universal para todas las páginas.
-
-No crear un segundo constructor independiente si el existente puede evolucionar correctamente.
-
-### 8.1 Objetivo
-
-Todas las páginas públicas y las páginas administrables de clientes y administración deben poder editarse mediante el sistema de bloques, respetando las restricciones de seguridad y los permisos correspondientes.
-
-El constructor debe permitir crear, modificar, reorganizar y reutilizar bloques sin tener que modificar manualmente el código de cada página.
-
-### 8.2 Sistema de bloques
-
-Implementar un catálogo extensible de bloques.
-
-Ejemplos:
-
-**Estructura**
-- Sección.
-- Contenedor.
-- Columnas.
-- Filas.
-- Espaciadores.
-- Divisores.
-
-**Contenido**
-- Texto.
-- Títulos.
-- Imágenes.
-- Galerías.
-- Vídeos.
-- Iconos.
-- Listas.
-- Citas.
-- Código.
-
-**Interfaz**
-- Botones.
-- Tarjetas.
-- Acordeones.
-- Tabs.
-- Carruseles.
-- Banners.
-- Alertas.
-
-**Componentes avanzados**
-- Formularios.
-- Testimonios.
-- Servicios.
-- Artículos.
-- Listados dinámicos.
-- Datos estadísticos.
-- Componentes de navegación.
-
-**Bloques dinámicos**
-- Datos procedentes de módulos internos.
-- Contenido filtrado.
-- Información del usuario autenticado.
-- Información contextual según permisos.
-
-Los bloques dinámicos deben utilizar servicios autorizados. Nunca deben permitir ejecutar consultas arbitrarias o código proporcionado por usuarios.
-
-### 8.3 Editor visual
-
-Implementar una interfaz de edición que permita:
-
-- Añadir bloques.
-- Eliminar bloques.
-- Duplicar bloques.
-- Reordenar bloques.
-- Anidar bloques cuando esté permitido.
-- Editar propiedades.
-- Modificar estilos.
-- Configurar tamaños.
-- Configurar márgenes y espaciados.
-- Configurar fondos.
-- Configurar bordes.
-- Configurar tipografías.
-- Configurar visibilidad.
-- Configurar comportamiento responsive.
-
-Incorporar:
-- Drag and drop.
-- Vista previa.
-- Guardado de borradores.
-- Publicación.
-- Historial de versiones.
-- Restauración de versiones.
-- Confirmación de cambios.
-- Indicadores de cambios sin guardar.
-
-### 8.4 Responsive
-
-Permitir configurar propiedades adaptadas a:
-- Desktop.
-- Tablet.
-- Móvil.
-
-Evitar duplicar bloques innecesariamente para cada dispositivo.
-
-Priorizar diseños adaptables mediante propiedades responsive.
-
-### 8.5 Plantillas
-
-Permitir:
-- Guardar secciones como plantillas.
-- Reutilizar bloques.
-- Crear plantillas de página.
-- Duplicar páginas.
-- Importar y exportar estructuras.
-- Crear diseños iniciales reutilizables.
-
-### 8.6 Gestión de todas las páginas
-
-El constructor debe administrar:
-- Páginas públicas existentes.
-- Nuevas páginas públicas.
-- Páginas informativas.
-- Landing pages.
-- Páginas de servicios.
-- Páginas de contenido.
-- Páginas administrables de clientes.
-- Páginas configurables de administración, cuando corresponda.
-
-No todas las pantallas internas deben convertirse en páginas libres de diseño.
-
-Las interfaces operativas, formularios sensibles, dashboards y herramientas administrativas deben conservar sus componentes funcionales y controles de seguridad. El constructor debe permitir personalizar sus zonas de presentación sin permitir alterar arbitrariamente su lógica interna.
-
-### 8.7 SEO integrado
-
-Cada página debe permitir administrar:
-- Título SEO.
-- Meta description.
-- URL.
-- Slug.
-- Canonical.
-- Open Graph.
-- Imagen social.
-- Indexación.
-- Datos estructurados cuando corresponda.
-- Encabezados.
-- Atributos ALT.
-
-Preservar las URLs actuales y establecer redirecciones cuando sea necesario.
-
-### 8.8 Seguridad del constructor
-
-- Validar las estructuras de bloques en servidor.
-- Validar propiedades y tipos.
-- Sanitizar contenido HTML.
-- Restringir bloques según permisos.
-- No permitir JavaScript arbitrario.
-- No permitir scripts ejecutables proporcionados por usuarios.
-- Validar recursos externos.
-- Controlar el acceso a borradores.
-- Registrar publicaciones y modificaciones.
-- Mantener versiones recuperables.
+### Checklist (FASE 6)
+- [ ] **8.1 Auditoría y diseño**
+    - [ ] Auditar constructor existente y definir evolución universal.
+    - [ ] Definir catálogo extensible de bloques (Estructura, Contenido, Interfaz, Dinámicos).
+- [ ] **8.2 Implementación**
+    - [ ] Desarrollar servicio de persistencia (Firestore).
+    - [ ] Implementar motor de renderizado (Astro).
+    - [ ] Implementar editor visual (Drag & Drop, Propiedades).
+- [ ] **8.3 Seguridad y optimización**
+    - [ ] Implementar validación en servidor (Estructuras, Sanitización).
+    - [ ] Garantizar SEO (Meta tags, URL, Slug, Datos estructurados) y comportamiento responsive.
 
 ## 9. FASE 7 — Rediseño integral de UI/UX
 
-Realizar una mejora visual de toda la plataforma.
-
-No limitar el rediseño al dashboard.
-
-Revisar:
-- Sitio público.
-- Navegación.
-- Área de clientes.
-- Administración.
-- Formularios.
-- Tablas.
-- Listados.
-- Tarjetas.
-- Modales.
-- Notificaciones.
-- Constructor web.
-- Estados vacíos.
-- Mensajes de error.
-- Estados de carga.
-
-### 9.1 Sistema de diseño
-
-Crear un sistema visual compartido.
-
-Definir:
-- Colores.
-- Tipografías.
-- Espaciado.
-- Escalas.
-- Componentes.
-- Botones.
-- Formularios.
-- Tarjetas.
-- Tablas.
-- Navegación.
-- Iconografía.
-- Estados interactivos.
-
-### 9.2 Experiencia de usuario
-
-Priorizar:
-- Navegación clara.
-- Jerarquía visual.
-- Menos pasos para realizar acciones.
-- Consistencia entre áreas.
-- Interfaces intuitivas.
-- Accesibilidad.
-- Diseño responsive.
-- Feedback inmediato.
-- Reducción de elementos innecesarios.
-
-El área administrativa y el área de clientes deben compartir una identidad visual coherente, pero mantener sus necesidades funcionales diferenciadas.
+### Checklist (FASE 7)
+- [ ] **9.1 Sistema de diseño**
+    - [ ] Definir tokens y componentes del sistema visual compartido (Colores, Tipografía, Espaciado, etc.).
+- [ ] **9.2 Implementación UI/UX**
+    - [ ] Aplicar rediseño consistente en todas las áreas (Público, Cliente, Admin).
+    - [ ] Verificar consistencia, usabilidad y accesibilidad.
 
 ## 10. FASE 8 — Rendimiento y optimización
 
-La velocidad es un requisito fundamental de la arquitectura.
-
-No introducir librerías pesadas ni abstracciones innecesarias.
-
-### 10.1 Frontend
-
-- Reducir JavaScript enviado al navegador.
-- Priorizar renderizado estático o en servidor cuando corresponda.
-- Aplicar carga diferida.
-- Optimizar imágenes.
-- Optimizar fuentes.
-- Reducir dependencias.
-- Evitar renders innecesarios.
-- Dividir código por funcionalidades.
-- Evitar solicitudes redundantes.
-- Utilizar componentes ligeros.
-
-### 10.2 Backend
-
-- Optimizar consultas.
-- Evitar N+1.
-- Utilizar índices adecuados.
-- Implementar paginación.
-- Centralizar caché.
-- Evitar cálculos repetitivos.
-- Procesar tareas pesadas de forma asíncrona cuando corresponda.
-
-### 10.3 Recursos
-
-Medir:
-- Tiempo de carga.
-- LCP.
-- INP.
-- CLS.
-- Peso de JavaScript.
-- Peso de CSS.
-- Solicitudes.
-- Tiempo de respuesta de APIs.
-- Consultas a base de datos.
-
-No introducir complejidad adicional para optimizaciones que no aporten beneficios medibles.
+### Checklist (FASE 8)
+- [ ] **10.1 Frontend**
+    - [ ] Optimizar bundle (JS/CSS), renderizado, imágenes y fuentes.
+- [ ] **10.2 Backend y Recursos**
+    - [ ] Optimizar consultas a BD y servicios.
+    - [ ] Implementar caché centralizado y procesos asíncronos.
+    - [ ] Establecer métricas de referencia (LCP, INP, CLS).
 
 ## 11. FASE 9 — Seguridad integral
 
-Auditar y fortalecer toda la plataforma.
-
-Implementar o verificar:
-
-- Autenticación segura.
-- Autorización basada en roles y permisos.
-- Validación en servidor.
-- Sanitización de entradas.
-- Protección contra XSS.
-- Protección contra CSRF cuando corresponda.
-- Protección contra SQL injection.
-- Rate limiting.
-- Gestión segura de sesiones.
-- Protección de endpoints.
-- Control de acceso a archivos.
-- Gestión segura de secretos.
-- Validación de redirecciones.
-- Protección de operaciones administrativas.
-- Registro de eventos sensibles.
-- Auditoría de cambios.
-
-Los permisos deben verificarse en el backend, nunca depender exclusivamente de ocultar botones o enlaces en el frontend.
-
-El constructor web, los menús y la gestión de contenido deben respetar estas reglas.
+### Checklist (FASE 9)
+- [ ] **11.1 Auditoría y fortalecimiento**
+    - [ ] Fortalecer autenticación, autorización (backend) y gestión de sesiones.
+    - [ ] Implementar protecciones (XSS, CSRF, SQL Injection, Rate Limiting).
+    - [ ] Auditar registro de eventos, sanitización de entradas y gestión de secretos.
 
 ## 12. FASE 10 — Migración y compatibilidad
 
-Realizar una migración progresiva.
-
-Antes de modificar estructuras importantes:
-
-1. Identificar dependencias.
-2. Crear un respaldo.
-3. Documentar el estado inicial.
-4. Definir una estrategia de migración.
-5. Implementar los cambios.
-6. Validar los datos.
-7. Ejecutar pruebas.
-8. Mantener mecanismos de rollback.
-
-Preservar:
-- Contenido.
-- Usuarios.
-- Clientes.
-- Relaciones.
-- URLs.
-- Metadatos SEO.
-- Recursos multimedia.
-- Configuraciones.
-- Funcionalidades existentes.
-
-No eliminar ni sobrescribir datos sin una estrategia comprobada.
+### Checklist (FASE 10)
+- [ ] **12.1 Estrategia de migración**
+    - [ ] Identificar dependencias y crear respaldo de seguridad.
+    - [ ] Documentar estado inicial y definir estrategia de ejecución.
+- [ ] **12.2 Ejecución y validación**
+    - [ ] Implementar migración de datos (Contenido, Usuarios, Relaciones).
+    - [ ] Validar integridad de datos y URLs (SEO).
+    - [ ] Asegurar mecanismos de rollback.
 
 ## 13. FASE 11 — Testing y validación
 
-Implementar pruebas para verificar:
+### Checklist (FASE 11)
+- [ ] **13.1 Pruebas unitarias e integración**
+    - [ ] Desarrollar tests para componentes y servicios críticos.
+    - [ ] Verificar APIs, autenticación y permisos.
+- [ ] **13.2 Pruebas de extremo a extremo (E2E)**
+    - [ ] Validar flujos de navegación, constructor, mensajes y formularios.
+    - [ ] Ejecutar pruebas de regresión.
+- [ ] **13.3 Validación de calidad**
+    - [ ] Crear checklist de validación por área (Público, Cliente, Admin).
+    - [ ] Verificar responsive, SEO, accesibilidad y rendimiento.
 
-- Componentes.
-- Servicios.
-- APIs.
-- Autenticación.
-- Permisos.
-- Menús.
-- Constructor.
-- Publicación de páginas.
-- Mensajes.
-- Notificaciones.
-- Estadísticas.
-- Formularios.
-- Responsive.
-- SEO.
-- Rendimiento.
-- Seguridad.
+## 14. FASE 12 — Documentación técnica
 
-Realizar pruebas de regresión sobre las funcionalidades existentes.
+### Checklist (FASE 12)
+- [ ] **14.1 Documentación base**
+    - [ ] Estructurar docs (`architecture`, `modules`, `database`, etc.).
+- [ ] **14.2 Documento maestro**
+    - [ ] Crear y mantener `docs/RECONSTRUCTION_MASTER.md`.
+    - [ ] Registrar decisiones técnicas y estado de implementación.
 
-Crear un checklist de validación para cada área.
+## 15. FASE 13 — Despliegue y CI/CD
+
+### Checklist (FASE 13)
+- [ ] **15.1 Configuración de CI/CD**
+    - [ ] Implementar pipelines de validación automatizada.
+    - [ ] Configurar entornos de despliegue (Staging/Prod).
+- [ ] **15.2 Procedimientos**
+    - [ ] Documentar workflow de git y despliegue.
+
+## 16. FASE 14 — Lanzamiento
+
+### Checklist (FASE 14)
+- [ ] **16.1 Preparación**
+    - [ ] Realizar pruebas de carga y estrés.
+    - [ ] Verificar seguridad final y certificados.
+- [ ] **16.2 Despliegue a producción**
+    - [ ] Ejecutar plan de despliegue.
+    - [ ] Monitorear estabilidad post-lanzamiento.
+
+## 17. FASE 15 — Mantenimiento y monitorización
+
+### Checklist (FASE 15)
+- [ ] **17.1 Monitorización**
+    - [ ] Configurar alertas de errores y rendimiento.
+- [ ] **17.2 Mantenimiento**
+    - [ ] Establecer rutinas de actualizaciones y auditoría.
+
+## 18. FASE 16 — Automatización avanzada
+
+### Checklist (FASE 16)
+- [ ] **18.1 Automatización CI/CD**
+    - [ ] Configurar caché de dependencias y ejecución paralela.
+    - [ ] Implementar validaciones específicas por modificación.
+- [ ] **18.2 Documentación de infraestructura**
+    - [ ] Documentar workflows de automatización en `docs/infrastructure/`.
+
+## 19. FASE 17 — Optimización continua
+
+### Checklist (FASE 17)
+- [ ] **19.1 Análisis**
+    - [ ] Revisar métricas de rendimiento y feedback de usuario.
+- [ ] **19.2 Refactorización**
+    - [ ] Aplicar mejoras basadas en datos.
+
+## 20. FASE 18 — Cierre del proyecto
+
+### Checklist (FASE 18)
+- [ ] **20.1 Auditoría final**
+    - [ ] Verificar cumplimiento de requisitos.
+- [ ] **20.2 Entrega**
+    - [ ] Asegurar documentación actualizada y traspaso de gestión.
+    - [ ] Documentar estado inicial y definir estrategia de migración paso a paso.
+- [ ] **12.2 Ejecución**
+    - [ ] Implementar cambios garantizando la preservación de datos (Usuarios, Contenido, Relaciones, Recursos).
+    - [ ] Validar integridad de datos y ejecutar pruebas de regresión.
+- [ ] **12.3 Rollback**
+    - [ ] Mantener mecanismos de rollback comprobados antes de cada despliegue crítico.
+
+## 13. FASE 11 — Testing y validación
+
+### Checklist (FASE 11)
+- [ ] **13.1 Plan de pruebas**
+    - [ ] Definir suite de pruebas (Unitarias, Integración, End-to-End).
+    - [ ] Desarrollar checklist de validación específico por área.
+- [ ] **13.2 Ejecución y cobertura**
+    - [ ] Implementar pruebas para funcionalidades críticas (Autenticación, Permisos, Constructor, Navegación).
+    - [ ] Validar Responsive, SEO, Rendimiento y Seguridad mediante pruebas automáticas.
+    - [ ] Verificar compatibilidad con funcionalidades existentes.
 
 ## 14. DOCUMENTACIÓN OBLIGATORIA
 

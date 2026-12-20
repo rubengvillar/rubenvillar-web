@@ -1,0 +1,21 @@
+# Checklist de Fases
+
+- [ ] Fase 0 – Descubrimiento y auditoría del proyecto existente
+- [ ] Fase 1 – Nueva arquitectura modular
+- [ ] Fase 2 – Sistema de navegación completamente editable
+- [ ] Fase 3 – Administración unificada por áreas
+- [ ] Fase 4 – Dashboard administrativo y estadísticas
+- [ ] Fase 5 – Sistema centralizado de mensajes y notificaciones
+- [ ] Fase 6 – Constructor web universal basado en bloques
+- [ ] Fase 7 – Rediseño integral de UI/UX
+- [ ] Fase 8 – Rendimiento y optimización
+- [ ] Fase 9 – Seguridad integral
+- [ ] Fase 10 – Migración y compatibilidad
+- [ ] Fase 11 – Testing y validación
+- [ ] Fase 12 – Documentación técnica
+- [ ] Fase 13 – Despliegue y CI/CD
+- [ ] Fase 14 – Lanzamiento
+- [ ] Fase 15 – Mantenimiento y monitorización
+- [ ] Fase 16 – Automatización avanzada
+- [ ] Fase 17 – Optimización continua
+- [ ] Fase 18 – Cierre del proyecto
