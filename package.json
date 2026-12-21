@@ -21,6 +21,7 @@
     "@astrojs/cloudflare": "^13.7.0",
     "@astrojs/react": "^4.2.0",
     "@astrojs/sitemap": "^3.7.3",
+    "@hello-pangea/dnd": "^18.0.1",
     "@rubenvillar/design-system-astro": "^4.0.7",
     "@tailwindcss/typography": "^0.5.4",
     "@tailwindcss/vite": "4.2.3",
