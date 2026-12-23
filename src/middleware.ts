@@ -4,7 +4,7 @@ import { jwtVerify, createRemoteJWKSet } from "jose";
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com"));
 
 const ADMIN_ROUTES = ["/admin"];
-const PUBLIC_ROUTES = ["/admin/login", "/login"];
+const PUBLIC_ROUTES = ["/login"];
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
@@ -32,7 +32,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       // Si está en /admin y es admin, seguir
       // Si está en /admin y no es admin, redirigir al login o denegar
       if (isAdminRoute && context.locals.user.role !== 'admin') {
-        return context.redirect("/admin/login?error=unauthorized");
+        return context.redirect("/login?error=unauthorized");
       }
 
       return next();
@@ -40,14 +40,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
       console.error("JWT verification failed:", e);
       context.locals.user = undefined;
       if (isAdminRoute) {
-        return context.redirect("/admin/login?error=session-expired");
+        return context.redirect("/login?error=session-expired");
       }
       return next();
     }
   } else {
     context.locals.user = undefined;
     if (isAdminRoute) {
-      return context.redirect("/admin/login");
+      return context.redirect("/login");
     }
     return next();
   }

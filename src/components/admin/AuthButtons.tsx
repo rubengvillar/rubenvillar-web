@@ -35,7 +35,7 @@ export default function AuthButtons({ isLoggedIn }: Props) {
     try {
       await signOut(auth);
       await fetch('/api/auth/session', { method: 'DELETE' });
-      window.location.href = '/admin/login';
+      window.location.href = '/login';
     } finally {
       setLoading(false);
     }
