@@ -1,15 +1,13 @@
 import { auth } from '@/firebase/client';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { onAuthStateChanged } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import AuthButtons from '@/components/admin/AuthButtons';
 
 export default function HeaderState() {
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
       setIsLoggedIn(!!user);
     });
     return () => unsubscribe();
@@ -22,7 +20,7 @@ export default function HeaderState() {
       ) : (
         <button
           onClick={() => window.location.href = '/admin/login'}
-          className="text-sm text-primary hover:text-primary/90 transition-colors"
+          className="text-sm text-primary hover:text-primary/90 transition-colors hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 hover:pointer"
         >
           Iniciar sesión
         </button>

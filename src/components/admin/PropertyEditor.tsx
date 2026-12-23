@@ -1,4 +1,3 @@
-import React from 'react';
 import { z } from 'zod';
 
 interface PropertyEditorProps {
@@ -17,7 +16,7 @@ export function PropertyEditor({ schema, props, onChange }: PropertyEditorProps)
   return (
     <div className="p-4 bg-muted/50 rounded-lg space-y-4">
       {Object.entries(shape).map(([key, field]) => {
-        const type = field._def.typeName;
+        const type = (field as any)._def.typeName;
         const value = props[key] ?? '';
 
         return (
@@ -36,7 +35,7 @@ export function PropertyEditor({ schema, props, onChange }: PropertyEditorProps)
                 onChange={(e) => handleChange(key, e.target.value)}
                 className="border p-2 rounded"
               >
-                {(field._def.values as string[]).map((v) => (
+                {(field as any)._def.values.map((v: any) => (
                   <option key={v} value={v}>{v}</option>
                 ))}
               </select>

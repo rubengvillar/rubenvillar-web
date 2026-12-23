@@ -1,10 +1,16 @@
 ---
 import AdminLayout from '@/layouts/AdminLayout.astro';
 import BlockComposer from '@/components/admin/BlockComposer';
-import { getPageContent, savePageContent } from '@/libs/services/content';
+import { getPageContent, updatePageBlocks } from '@/libs/services/content';
 
 const pageId = 'home'; // Por ahora usamos una página fija
-const initialBlocks = await getPageContent(pageId) || [];
+const page = await getPageContent(pageId);
+type BlockInstance = { id: string; type: 'hero' | 'stats'; props: any };
+const initialBlocks: BlockInstance[] = (page?.blocks || []).map((b: any) => ({
+  id: b.id,
+  type: b.type as 'hero' | 'stats',
+  props: b.props,
+}));
 ---
 
 <AdminLayout title="Constructor Web">
@@ -13,6 +19,6 @@ const initialBlocks = await getPageContent(pageId) || [];
     client:load 
     initialBlocks={initialBlocks} 
     pageId={pageId} 
-    onSave={savePageContent} 
+    onSave={(pageId: string, blocks: any) => updatePageBlocks(pageId, blocks)} 
   />
 </AdminLayout>
