@@ -4,5 +4,4 @@ allowBuilds:
   protobufjs: true
   sharp: true
   workerd: true
-overrides:
-  '@rubenvillar/design-system-astro': link:../design-system-astro
+
