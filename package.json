@@ -19,32 +19,32 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.7.0",
-    "@astrojs/react": "^4.2.0",
-    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/react": "^4.4.2",
+    "@astrojs/sitemap": "^3.7.8",
     "@hello-pangea/dnd": "^18.0.1",
     "@rubenvillar/design-system-astro": "^4.0.7",
-    "@tailwindcss/typography": "^0.5.4",
+    "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "4.2.3",
     "astro": "^6.4.8",
     "clsx": "^2.1.1",
-    "firebase": "^13.1.0",
-    "jose": "^6.0.0",
-    "lucide-react": "^1.71.0",
-    "react": "^19.2.5",
-    "react-dom": "^19.2.5",
-    "tailwind-merge": "^2.3.0",
-    "tailwindcss": "^4.2.3",
-    "zod": "^4.3.6"
+    "firebase": "^13.5.1",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.95.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^2.6.2",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
+    "@astrojs/check": "^0.9.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "cross-env": "^10.1.0",
     "sharp": "^0.33.5",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.5",
-    "wrangler": "^4.173.1"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
