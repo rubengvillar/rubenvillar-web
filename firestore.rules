@@ -16,18 +16,33 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // Restricciones de tipo y estructura
+    function isValidArticle() {
+      return resource.data.status is string &&
+        resource.data.status.size() > 0 &&
+        resource.data.status.size() <= 20;
+    }
+
+    function isValidService() {
+      return resource.data.isPublished == true;
+    }
+
+    function isValidLandingPage() {
+      return resource.data.isActive == true;
+    }
+
     match /articles/{articleId} {
-      allow read: if resource.data.status == 'published';
+      allow read: if isValidArticle();
       allow write: if isAdmin();
     }
 
     match /services/{serviceId} {
-      allow read: if resource.data.isPublished == true;
+      allow read: if isValidService();
       allow write: if isAdmin();
     }
 
     match /landing_pages/{pageId} {
-      allow read: if resource.data.isActive == true || isAdmin();
+      allow read: if isValidLandingPage() || isAdmin();
       allow write: if isAdmin();
     }
 

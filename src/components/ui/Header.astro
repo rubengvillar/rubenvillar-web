@@ -1,17 +1,22 @@
 ---
+import HeaderState from '@/components/ui/HeaderState.client';
 import { getNavigation } from '@/libs/services/navigation';
-import type { NavItem } from '@/libs/schemas/navigation/nav.schema';
+
 const navigation = await getNavigation();
-const items = navigation?.items as NavItem[] || [];
+const navItems = (navigation?.items as any[] || []).map(item => ({
+  label: item.label,
+  href: item.href,
+  isExternal: item.isExternal
+}));
 ---
 
 <header class="border-b border-border px-4 py-4 bg-background/80 backdrop-blur-sm sticky top-0 z-50">
   <nav class="max-w-7xl mx-auto flex items-center justify-between gap-4" aria-label="Navegación principal">
     <a href="/" class="font-bold text-xl tracking-tight text-foreground">Rubén Villar</a>
-    <ul class="flex items-center gap-6 text-sm font-medium" role="menubar">
-      {items.map((rawItem) => {
-        const item = rawItem as NavItem;
-        return (
+    
+    <div class="flex items-center gap-8">
+      <ul class="hidden md:flex items-center gap-6 text-sm font-medium" role="menubar">
+        {navItems.map((item) => (
           <li role="none">
             <a 
               href={item.href} 
@@ -22,8 +27,9 @@ const items = navigation?.items as NavItem[] || [];
               {item.label}
             </a>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+      <HeaderState client:load />
+    </div>
   </nav>
 </header>

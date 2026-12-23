@@ -1,11 +1,11 @@
 ---
-const links = [
-  { label: 'Dashboard', href: '/admin' },
-  { label: 'Clientes', href: '/admin/clientes' },
-  { label: 'Contenido', href: '/admin/contenido' },
-  { label: 'Comunicación', href: '/admin/comunicacion' },
-  { label: 'Sistema', href: '/admin/sistema' },
-];
+import { getNavigation } from '@/libs/services/navigation';
+
+const navigation = await getNavigation();
+const links = (navigation?.items as any[] || []).map(item => ({
+  label: item.label,
+  href: item.href
+}));
 ---
 
 <nav class="w-64 border-r border-border h-screen p-4">
