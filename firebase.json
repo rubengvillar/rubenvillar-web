@@ -1,0 +1,25 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Rubén Villar",
+        "supportEmail": "contacto@rubenvillar.online",
+        "authorizedRedirectUris": [
+          "https://rubenvillar.online",
+          "http://localhost:4321"
+        ]
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}
