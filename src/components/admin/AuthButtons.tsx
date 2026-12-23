@@ -22,7 +22,7 @@ export default function AuthButtons({ isLoggedIn }: Props) {
         body: JSON.stringify({ idToken }),
       });
       if (!res.ok) throw new Error('No se pudo crear la sesión');
-      window.location.href = '/admin';
+      window.location.href = '/login';
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Error inesperado');
     } finally {

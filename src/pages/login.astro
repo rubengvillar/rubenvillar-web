@@ -1,10 +1,8 @@
 ---
 import RootLayout from '../layouts/Root.astro';
+import AdminLoginIsland from '@/components/AdminLoginIsland';
 ---
 
-<RootLayout title="Iniciar sesión">
-  <div class="max-w-2xl mx-auto text-center">
-    <h1 class="text-4xl font-bold mb-6">Iniciar sesión</h1>
-    <p class="text-lg text-muted-foreground mb-8">Accede a tu cuenta usando Google.</p>
-  </div>
+<RootLayout title="Iniciar sesión" hideChrome={true}>
+  <AdminLoginIsland client:load />
 </RootLayout>

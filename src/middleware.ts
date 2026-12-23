@@ -8,9 +8,12 @@ const PUBLIC_ROUTES = ["/login"];
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
+  const normalizedPath = pathname.length > 1 && pathname.endsWith("/")
+    ? pathname.slice(0, -1)
+    : pathname;
   const token = context.cookies.get("session")?.value;
-  const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
-  const isAdminRoute = ADMIN_ROUTES.some(route => pathname.startsWith(route));
+  const isPublicRoute = PUBLIC_ROUTES.includes(normalizedPath);
+  const isAdminRoute = ADMIN_ROUTES.some(route => normalizedPath.startsWith(route));
 
   if (isPublicRoute) {
     return next();
