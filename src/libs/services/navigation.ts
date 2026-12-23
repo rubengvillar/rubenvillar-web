@@ -1,20 +1,30 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, type DocumentSnapshot } from 'firebase/firestore';
 import { db } from '@/firebase/client';
 import { NavigationSchema, DEFAULT_NAVIGATION, type Navigation } from '@/libs/schemas/navigation/nav.schema';
 
 const NAV_DOC_ID = 'navigation';
+const FIRESTORE_TIMEOUT_MS = 5000;
 
 export async function getNavigation(): Promise<Navigation> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
   try {
     const docRef = doc(db, 'site_config', NAV_DOC_ID);
-    const docSnap = await getDoc(docRef);
+    const timeoutPromise = new Promise<DocumentSnapshot>((_, reject) => {
+      timeoutId = setTimeout(
+        () => reject(new Error('Firestore request timed out')),
+        FIRESTORE_TIMEOUT_MS,
+      );
+    });
+    const docSnap = await Promise.race([getDoc(docRef), timeoutPromise]);
+    clearTimeout(timeoutId);
 
     if (!docSnap.exists()) return DEFAULT_NAVIGATION;
-
     return NavigationSchema.parse(docSnap.data());
   } catch (error) {
     console.warn("Failed to fetch navigation from Firestore, returning fallback", error);
     return DEFAULT_NAVIGATION;
+  } finally {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
   }
 }
 
