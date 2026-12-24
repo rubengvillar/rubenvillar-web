@@ -44,8 +44,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
-  } catch {
-    return new Response(JSON.stringify({ error: 'Invalid token' }), {
+  } catch (e: unknown) {
+    console.error("JWT verification failed:", e);
+    return new Response(JSON.stringify({ 
+      error: 'Invalid token', 
+      details: e instanceof Error ? e.message : String(e) 
+    }), {
       status: 401,
       headers: { 'Content-Type': 'application/json' },
     });

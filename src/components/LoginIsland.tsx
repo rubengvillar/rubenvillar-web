@@ -35,7 +35,10 @@ export default function AdminLoginIsland({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ idToken }),
       });
-      if (!res.ok) throw new Error('No se pudo crear la sesión en el servidor');
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.details || errorData.error || 'No se pudo crear la sesión en el servidor');
+      }
       
       const { user } = await res.json();
       setSuccess(true);
