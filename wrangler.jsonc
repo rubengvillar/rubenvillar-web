@@ -3,7 +3,13 @@
   "name": "rubenvillar-web",
   "compatibility_date": "2026-12-15",
   "observability": {
-    "enabled": true
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": false
+    }
   },
   "kv_namespaces": [
     {
