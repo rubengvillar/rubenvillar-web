@@ -19,7 +19,7 @@ export default function HeaderState() {
         <AuthButtons isLoggedIn={isLoggedIn} />
       ) : (
         <button
-          onClick={() => window.location.href = '/login'}
+          onClick={() => window.location.href = '/login/'}
           className="text-sm text-primary hover:text-primary/90 transition-colors hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 hover:pointer"
         >
           Iniciar sesión

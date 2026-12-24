@@ -37,7 +37,7 @@ export default function AdminLoginIsland({
       });
       if (!res.ok) throw new Error('No se pudo crear la sesión en el servidor');
       setSuccess(true);
-      window.location.href = '/admin';
+      window.location.href = '/admin/';
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error inesperado');
     } finally {
@@ -82,7 +82,7 @@ export default function AdminLoginIsland({
               <p className="font-medium text-foreground">{currentUser.email || currentUser.uid}</p>
             </div>
             <a
-              href="/admin"
+              href="/admin/"
               className="w-full text-center bg-primary text-primary-foreground px-6 py-3 rounded-lg font-medium hover:opacity-90 transition-opacity"
             >
               Ir al panel

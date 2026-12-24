@@ -6,6 +6,7 @@ import adapter from '@astrojs/cloudflare';
 
 export default defineConfig({
   adapter: adapter(),
+  trailingSlash: 'always',
   integrations: [
     react(),
     sitemap(),

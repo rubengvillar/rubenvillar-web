@@ -3,17 +3,14 @@ import { jwtVerify, createRemoteJWKSet } from "jose";
 
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com"));
 
-const ADMIN_ROUTES = ["/admin"];
-const PUBLIC_ROUTES = ["/login"];
+const ADMIN_ROUTES = ["/admin", "/admin/"];
+const PUBLIC_ROUTES = ["/login", "/login/"];
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
-  const normalizedPath = pathname.length > 1 && pathname.endsWith("/")
-    ? pathname.slice(0, -1)
-    : pathname;
   const token = context.cookies.get("session")?.value;
-  const isPublicRoute = PUBLIC_ROUTES.includes(normalizedPath);
-  const isAdminRoute = ADMIN_ROUTES.some(route => normalizedPath.startsWith(route));
+  const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
+  const isAdminRoute = ADMIN_ROUTES.some(route => pathname.startsWith(route));
 
   if (isPublicRoute) {
     return next();
@@ -32,10 +29,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
         role: ((payload["role"] as string) === 'admin' ? 'admin' : 'client'), 
       };
 
-      // Si está en /admin y es admin, seguir
       // Si está en /admin y no es admin, redirigir al login o denegar
       if (isAdminRoute && context.locals.user.role !== 'admin') {
-        return context.redirect("/login?error=unauthorized");
+        return context.redirect("/login/");
       }
 
       return next();
@@ -43,14 +39,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
       console.error("JWT verification failed:", e);
       context.locals.user = undefined;
       if (isAdminRoute) {
-        return context.redirect("/login?error=session-expired");
+        return context.redirect("/login/?error=session-expired");
       }
       return next();
     }
   } else {
     context.locals.user = undefined;
     if (isAdminRoute) {
-      return context.redirect("/login");
+      return context.redirect("/login/");
     }
     return next();
   }
