@@ -9,8 +9,14 @@ const PUBLIC_ROUTES = ["/login", "/login/"];
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
   const token = context.cookies.get("session")?.value;
-  const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
+  
+  // Log temporal para diagnóstico
+  console.log("Middleware checking path:", pathname, "Token exists:", !!token);
+
+  const normalizedPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  const isPublicRoute = PUBLIC_ROUTES.includes(normalizedPath);
   const isAdminRoute = ADMIN_ROUTES.some(route => pathname.startsWith(route));
+
 
   if (isPublicRoute) {
     return next();
