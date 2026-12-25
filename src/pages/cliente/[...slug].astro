@@ -1,0 +1,33 @@
+---
+export const prerender = false;
+
+import RootLayout from '@/layouts/Root.astro';
+import BlockRenderer from '@/components/blocks/BlockRenderer.astro';
+import { getPageContent } from '@/libs/services/content';
+
+const { slug } = Astro.params;
+const pageId = slug ? `cliente-${slug.replace(/\//g, '-')}` : 'cliente-home';
+
+const page = await getPageContent(pageId).catch(() => null);
+
+if (!page) {
+  return Astro.rewrite('/404');
+}
+
+if (page.requiredRole === 'admin' && Astro.locals.user?.role !== 'admin') {
+  return Astro.redirect('/login/');
+}
+---
+
+<RootLayout title={`${page.title} - Área de Cliente`} description={`Sección privada: ${page.title}`}>
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <nav aria-label="Ruta de navegación" class="mb-6 text-sm text-muted-foreground">
+      <a href="/cliente/" class="hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
+        Área de Cliente
+      </a>
+      <span aria-hidden="true" class="mx-2">/</span>
+      <span class="text-foreground font-medium">{page.title}</span>
+    </nav>
+    <BlockRenderer blocks={page.blocks} />
+  </div>
+</RootLayout>

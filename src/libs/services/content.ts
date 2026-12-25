@@ -1,7 +1,7 @@
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/firebase/client';
 import { z } from 'zod';
-import { COMPONENT_REGISTRY } from '@/components/blocks/registry';
+import { COMPONENT_REGISTRY, type BlockType } from '@/components/blocks/registry';
 
 const CONTENT_COL = 'landing_pages';
 
@@ -10,10 +10,11 @@ export const PageSchema = z.object({
   id: z.string(),
   title: z.string(),
   slug: z.string(),
+  requiredRole: z.enum(['public', 'client', 'admin']).optional(),
   blocks: z.array(
     z.object({
       id: z.string(),
-      type: z.enum(Object.keys(COMPONENT_REGISTRY) as [string, ...string[]]),
+      type: z.enum(Object.keys(COMPONENT_REGISTRY) as [BlockType, ...BlockType[]]),
       props: z.record(z.string(), z.any()),
     })
   ),
@@ -25,6 +26,11 @@ export async function getPageContent(pageId: string) {
   const docRef = doc(db, CONTENT_COL, pageId);
   const snap = await getDoc(docRef);
   return snap.exists() ? (snap.data() as Page) : null;
+}
+
+export async function getAllPages(): Promise<Page[]> {
+  const snap = await getDocs(collection(db, CONTENT_COL));
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Page, 'id'>) }));
 }
 
 export async function savePageContent(page: Page) {

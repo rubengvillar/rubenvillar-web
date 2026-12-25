@@ -1,24 +1,8 @@
 @import "tailwindcss";
 
-@theme {
-  --background: hsl(0 0% 100%);
-  --foreground: hsl(222 47% 11%);
-  --border: hsl(214.3 31.8% 91.4%);
-  --primary: hsl(271 76% 53%);
-  --primary-foreground: hsl(210 40% 98%);
-  --primary-emphasis: hsl(271 76% 45%);
-  --secondary: hsl(210 40% 96%);
-  --secondary-foreground: hsl(222 47% 11%);
-  --muted: hsl(210 40% 96.1%);
-  --muted-foreground: hsl(215 16% 32%);
-  --destructive: hsl(0 84.2% 60.2%);
-  --destructive-foreground: hsl(0 0% 98%);
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(222 47% 11%);
-  --input: hsl(214.3 31.8% 91.4%);
-  --ring: hsl(271 76% 53%);
-  --radius: 0.75rem;
+@variant dark (&:where(.dark, .dark *));
 
+@theme {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-border: hsl(var(--border));
@@ -35,37 +19,65 @@
   --color-card-foreground: hsl(var(--card-foreground));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
+  --radius: 0.75rem;
 }
 
-.dark {
-  --background: hsl(222 47% 11%);
-  --foreground: hsl(210 40% 98%);
-  --border: hsl(217.2 32.6% 17.5%);
-  --primary: hsl(271 80% 65%);
-  --primary-foreground: hsl(222 47% 11%);
-  --primary-emphasis: hsl(271 80% 75%);
-  --secondary: hsl(217.2 32.6% 17.5%);
-  --secondary-foreground: hsl(210 40% 98%);
-  --muted: hsl(217.2 32.6% 17.5%);
-  --muted-foreground: hsl(215 20% 65%);
-  --destructive: hsl(0 62.8% 30.6%);
-  --destructive-foreground: hsl(0 0% 98%);
-  --card: hsl(222 47% 14%);
-  --card-foreground: hsl(210 40% 98%);
-  --input: hsl(217.2 32.6% 17.5%);
-  --ring: hsl(271 80% 65%);
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --border: 214.3 31.8% 85%;
+    --primary: 271 76% 48%;
+    --primary-foreground: 210 40% 98%;
+    --primary-emphasis: 271 76% 40%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215 16% 32%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --input: 214.3 31.8% 85%;
+    --ring: 271 76% 48%;
+  }
+
+  .dark {
+    --background: 222 47% 9%;
+    --foreground: 210 40% 98%;
+    --border: 217.2 32.6% 20%;
+    --primary: 271 80% 68%;
+    --primary-foreground: 222 47% 9%;
+    --primary-emphasis: 271 80% 75%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 16%;
+    --muted-foreground: 215 20% 70%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 222 47% 9%;
+    --card: 222 47% 12%;
+    --card-foreground: 210 40% 98%;
+    --input: 217.2 32.6% 24%;
+    --ring: 271 80% 68%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased transition-colors duration-200;
+    color-scheme: light dark;
+  }
 }
 
 @layer components {
   .btn-primary {
-    @apply bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium transition-all hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2;
+    @apply inline-flex items-center justify-center bg-primary text-primary-foreground px-5 py-2.5 rounded-lg font-medium transition-all hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
-}
 
-@layer base {
-  body {
-    @apply bg-background text-foreground font-sans antialiased;
-    color-scheme: light dark;
+  .btn-outline {
+    @apply inline-flex items-center justify-center border-2 border-border bg-transparent text-foreground px-5 py-2.5 rounded-lg font-medium transition-all hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 }
 
@@ -75,4 +87,13 @@
   margin-left: auto;
   margin-right: auto;
   line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

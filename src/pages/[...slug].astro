@@ -1,0 +1,20 @@
+---
+export const prerender = false;
+
+import RootLayout from '@/layouts/Root.astro';
+import BlockRenderer from '@/components/blocks/BlockRenderer.astro';
+import { getPageContent } from '@/libs/services/content';
+
+const { slug } = Astro.params;
+const pageId = slug || 'home';
+
+const page = await getPageContent(pageId).catch(() => null);
+
+if (!page || (page.requiredRole && page.requiredRole !== 'public')) {
+  return Astro.rewrite('/404');
+}
+---
+
+<RootLayout title={`${page.title} - Rubén Villar`} description={`Página ${page.title}`}>
+  <BlockRenderer blocks={page.blocks} />
+</RootLayout>

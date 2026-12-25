@@ -1,0 +1,19 @@
+---
+import RootLayout from '@/layouts/Root.astro';
+---
+
+<RootLayout title="Página no encontrada (404) - Rubén Villar" description="La página que buscas no existe o ha sido movida.">
+  <section class="max-w-3xl mx-auto px-4 py-24 text-center">
+    <p class="text-sm font-semibold uppercase tracking-widest text-primary mb-3">Error 404</p>
+    <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-4">
+      Página no encontrada
+    </h1>
+    <p class="text-lg text-muted-foreground mb-8">
+      Lo sentimos, la ruta que intentas visitar no existe o ya no está disponible.
+    </p>
+    <div class="flex flex-wrap justify-center gap-4">
+      <a href="/" class="btn-primary">Volver al inicio</a>
+      <a href="/login/" class="btn-outline">Área de cliente</a>
+    </div>
+  </section>
+</RootLayout>

@@ -14,16 +14,16 @@ export default function HeaderState() {
   }, [auth]);
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-3">
       {isLoggedIn ? (
         <AuthButtons isLoggedIn={isLoggedIn} />
       ) : (
-        <button
-          onClick={() => window.location.href = '/login/'}
-          className="text-sm text-primary hover:text-primary/90 transition-colors hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 hover:pointer"
+        <a
+          href="/login/"
+          className="text-sm font-medium text-primary hover:underline px-3 py-1.5 rounded-lg border border-primary/20 hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           Iniciar sesión
-        </button>
+        </a>
       )}
     </div>
   );

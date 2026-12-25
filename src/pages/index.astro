@@ -1,14 +1,32 @@
 ---
-import Layout from '../layouts/Root.astro';
+export const prerender = false;
+
+import RootLayout from '@/layouts/Root.astro';
+import BlockRenderer from '@/components/blocks/BlockRenderer.astro';
+import { getPageContent } from '@/libs/services/content';
+
+const page = await getPageContent('home').catch(() => null);
 ---
 
-<Layout title="Portafolio - Rubén Villar">
-  <section class="max-w-7xl mx-auto px-4 py-16 text-center">
-    <h1 class="text-4xl md:text-6xl font-bold tracking-tight mb-4">Rubén Villar</h1>
-    <p class="text-lg text-muted-foreground max-w-2xl mx-auto">Desarrollador web especializado en Astro, React y Cloudflare Workers.</p>
-    <div class="mt-8 flex flex-wrap gap-4 justify-center">
-      <a href="/servicios" class="btn-primary px-6 py-3 rounded-lg font-medium">Ver servicios</a>
-      <a href="/contacto" class="btn-outline px-6 py-3 rounded-lg font-medium">Contactar</a>
-    </div>
-  </section>
-</Layout>
+<RootLayout title={page?.title || 'Rubén Villar - Portafolio'}>
+  {page?.blocks && page.blocks.length > 0 ? (
+    <BlockRenderer blocks={page.blocks} />
+  ) : (
+    <section class="max-w-7xl mx-auto px-4 py-20 md:py-28 text-center">
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-6">
+        Arquitectura Web &amp; Cloudflare
+      </span>
+      <h1 class="text-4xl md:text-6xl font-bold tracking-tight text-foreground mb-6">
+        Rubén Villar
+      </h1>
+      <p class="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
+        Desarrollador web especializado en Astro, React, Firebase y tecnologías Cloudflare.
+      </p>
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a href="/servicios" class="btn-primary">Ver servicios</a>
+        <a href="/contacto" class="btn-outline">Contactar</a>
+      </div>
+    </section>
+  )}
+</RootLayout>
+

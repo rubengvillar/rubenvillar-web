@@ -4,6 +4,7 @@ import { jwtVerify, createRemoteJWKSet } from "jose";
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 
 const ADMIN_ROUTES = ["/admin", "/admin/"];
+const CLIENT_ROUTES = ["/cliente", "/cliente/"];
 const PUBLIC_ROUTES = ["/login", "/login/", "/api/auth/session", "/api/auth/session/"];
 
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -16,6 +17,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const token = context.cookies.get("session")?.value;
   const isAdminRoute = ADMIN_ROUTES.some(route => pathname.startsWith(route));
+  const isClientRoute = CLIENT_ROUTES.some(route => pathname.startsWith(route));
 
 
   if (token) {
@@ -39,14 +41,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return next();
     } catch {
       context.locals.user = undefined;
-      if (isAdminRoute) {
+      if (isAdminRoute || isClientRoute) {
         return context.redirect("/login/?error=session-expired");
       }
       return next();
     }
   } else {
     context.locals.user = undefined;
-    if (isAdminRoute) {
+    if (isAdminRoute || isClientRoute) {
       return context.redirect("/login/");
     }
     return next();
