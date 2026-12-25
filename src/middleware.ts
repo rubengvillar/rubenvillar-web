@@ -1,26 +1,22 @@
 import { defineMiddleware } from "astro:middleware";
 import { jwtVerify, createRemoteJWKSet } from "jose";
 
-const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com"));
+const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
 
 const ADMIN_ROUTES = ["/admin", "/admin/"];
-const PUBLIC_ROUTES = ["/login", "/login/"];
+const PUBLIC_ROUTES = ["/login", "/login/", "/api/auth/session", "/api/auth/session/"];
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
-  const token = context.cookies.get("session")?.value;
   
-  // Log temporal para diagnóstico
-  console.log("Middleware checking path:", pathname, "Token exists:", !!token);
-
-  const normalizedPath = pathname.endsWith('/') ? pathname : `${pathname}/`;
-  const isPublicRoute = PUBLIC_ROUTES.includes(normalizedPath);
-  const isAdminRoute = ADMIN_ROUTES.some(route => pathname.startsWith(route));
-
-
-  if (isPublicRoute) {
+  // Si es una ruta pública o de la API de auth, permitir sin verificar sesión
+  if (PUBLIC_ROUTES.includes(pathname)) {
     return next();
   }
+
+  const token = context.cookies.get("session")?.value;
+  const isAdminRoute = ADMIN_ROUTES.some(route => pathname.startsWith(route));
+
 
   if (token) {
     try {
@@ -41,8 +37,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       }
 
       return next();
-    } catch (e) {
-      console.error("JWT verification failed:", e);
+    } catch {
       context.locals.user = undefined;
       if (isAdminRoute) {
         return context.redirect("/login/?error=session-expired");

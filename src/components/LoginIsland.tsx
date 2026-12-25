@@ -36,8 +36,7 @@ export default function AdminLoginIsland({
         body: JSON.stringify({ idToken }),
       });
       if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.details || errorData.error || 'No se pudo crear la sesión en el servidor');
+        throw new Error('No se pudo crear la sesión en el servidor');
       }
       
       const { user } = await res.json();
@@ -56,7 +55,7 @@ export default function AdminLoginIsland({
     setLoading(true);
     try {
       await signOut(auth);
-      await fetch('/api/auth/session', { method: 'DELETE' });
+      await fetch('/api/auth/session/', { method: 'DELETE' });
     } finally {
       setLoading(false);
     }

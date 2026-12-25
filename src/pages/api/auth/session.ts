@@ -5,7 +5,7 @@ export const prerender = false;
 
 const JWKS = createRemoteJWKSet(
   new URL(
-    'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'
+    'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
   )
 );
 
@@ -19,7 +19,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       });
     }
 
-    const projectId = import.meta.env['PUBLIC_FIREBASE_PROJECT_ID'];
+    const projectId = import.meta.env.PUBLIC_FIREBASE_PROJECT_ID;
+
     const { payload } = await jwtVerify(idToken, JWKS, {
       issuer: `https://securetoken.google.com/${projectId}`,
       audience: projectId,
@@ -44,12 +45,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
-  } catch (e: unknown) {
-    console.error("JWT verification failed:", e);
-    return new Response(JSON.stringify({ 
-      error: 'Invalid token', 
-      details: e instanceof Error ? e.message : String(e) 
-    }), {
+  } catch {
+    return new Response(JSON.stringify({ error: 'Invalid token' }), {
       status: 401,
       headers: { 'Content-Type': 'application/json' },
     });
