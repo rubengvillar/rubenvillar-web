@@ -33,11 +33,11 @@ Esta fase aborda la modernización visual, la experiencia de usuario (UX/UI) y l
   - [x] Incorporar script anti-flash de tema (`ThemeScript`) en `src/layouts/Root.astro`.
   - [ ] Integrar botón selector accesible (`ThemeToggle`) en la barra de navegación del `Header.astro` y en la cabecera de `AdminNav.astro`.
 
-- [ ] **7.2 Arquitectura Dinámica de Páginas y Enrutamiento**
-  - [ ] Crear el enrutador universal `src/pages/[...slug].astro` para capturar y renderizar dinámicamente cualquier página pública desde Firestore (`landing_pages`).
-  - [ ] Crear el enrutador protegido `src/pages/cliente/[...slug].astro` para vistas dinámicas exclusivas del cliente con validación de roles.
-  - [ ] Manejar estados de error / 404 para slugs no encontrados en la base de datos.
-  - [ ] Conectar `src/pages/index.astro` al flujo unificado de bloques de Firestore (`home`).
+- [x] **7.2 Arquitectura Dinámica de Páginas y Enrutamiento**
+  - [x] Crear el enrutador universal `src/pages/[...slug].astro` para capturar y renderizar dinámicamente cualquier página pública desde Firestore (`landing_pages`).
+  - [x] Crear el enrutador protegido `src/pages/cliente/[...slug].astro` para vistas dinámicas exclusivas del cliente con validación de roles.
+  - [x] Manejar estados de error / 404 para slugs no encontrados en la base de datos.
+  - [x] Conectar `src/pages/index.astro` al flujo unificado de bloques de Firestore (`home`).
 
 - [ ] **7.3 Catálogo de Bloques y Constructor Web (`BlockComposer`)**
   - [ ] Refactorizar `src/components/blocks/registry.ts` y schemas de Zod para soportar nuevos bloques:

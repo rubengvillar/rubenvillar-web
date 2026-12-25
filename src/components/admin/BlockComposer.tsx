@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { COMPONENT_REGISTRY } from '../blocks/registry';
 import { PropertyEditor } from './PropertyEditor';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
+import { Button, Card, CardHeader, CardTitle, CardContent, CardFooter } from '@rubenvillar/design-system-astro';
 
 interface BlockInstance {
   id: string;
@@ -18,17 +19,25 @@ interface Props {
 export default function BlockComposer({ initialBlocks, pageId, onSave }: Props) {
   const [blocks, setBlocks] = useState<BlockInstance[]>(initialBlocks);
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const save = async () => {
-    await onSave(pageId, blocks);
-    alert('Página guardada');
+    setIsSaving(true);
+    try {
+      await onSave(pageId, blocks);
+      // TODO: Implementar toast del sistema de diseño
+      alert('Página guardada correctamente');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const addBlock = (type: keyof typeof COMPONENT_REGISTRY) => {
     setBlocks([...blocks, { id: Date.now().toString(), type, props: {} }]);
   };
 
-  const removeBlock = (id: string) => {
+  const removeBlock = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
     setBlocks(blocks.filter(b => b.id !== id));
     if (selectedBlockId === id) setSelectedBlockId(null);
   };
@@ -48,24 +57,26 @@ export default function BlockComposer({ initialBlocks, pageId, onSave }: Props) 
   const selectedBlock = blocks.find(b => b.id === selectedBlockId);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
       <div className="space-y-6">
-        <button 
+        <Button 
           onClick={save}
-          className="w-full bg-primary text-primary-foreground px-4 py-2 rounded font-bold"
+          disabled={isSaving}
+          className="w-full"
         >
-          Guardar página
-        </button>
+          {isSaving ? 'Guardando...' : 'Guardar cambios de la página'}
+        </Button>
 
         <div className="flex gap-2 flex-wrap">
           {Object.keys(COMPONENT_REGISTRY).map(type => (
-            <button 
+            <Button 
               key={type}
+              variant="outline"
+              size="sm"
               onClick={() => addBlock(type as any)}
-              className="bg-secondary p-2 rounded"
             >
-              Añadir {type}
-            </button>
+              + {type}
+            </Button>
           ))}
         </div>
 
@@ -76,16 +87,17 @@ export default function BlockComposer({ initialBlocks, pageId, onSave }: Props) 
                 {blocks.map((block, index) => (
                   <Draggable key={block.id} draggableId={block.id} index={index}>
                     {(provided) => (
-                      <div 
+                      <Card 
                         ref={provided.innerRef}
                         {...provided.draggableProps}
-                        {...provided.dragHandleProps}
-                        className={`border p-4 rounded flex justify-between items-center cursor-pointer bg-card ${selectedBlockId === block.id ? 'border-primary' : ''}`}
+                        className={`cursor-pointer transition-colors ${selectedBlockId === block.id ? 'border-primary' : 'border-border'}`}
                         onClick={() => setSelectedBlockId(block.id)}
                       >
-                        <span>Bloque: {block.type}</span>
-                        <button onClick={(e) => { e.stopPropagation(); removeBlock(block.id); }} className="text-destructive">Eliminar</button>
-                      </div>
+                        <div {...provided.dragHandleProps} className="p-4 flex justify-between items-center">
+                          <span className="font-medium">Bloque: {block.type}</span>
+                          <Button variant="destructive" size="sm" onClick={(e) => removeBlock(e, block.id)}>Eliminar</Button>
+                        </div>
+                      </Card>
                     )}
                   </Draggable>
                 ))}
@@ -97,14 +109,18 @@ export default function BlockComposer({ initialBlocks, pageId, onSave }: Props) 
       </div>
 
       {selectedBlock && (
-        <div className="border p-4 rounded bg-card">
-          <h2 className="font-bold mb-4">Editar {selectedBlock.type}</h2>
-          <PropertyEditor 
-            schema={COMPONENT_REGISTRY[selectedBlock.type].schema as any} 
-            props={selectedBlock.props}
-            onChange={(newProps) => updateBlockProps(selectedBlock.id, newProps)}
-          />
-        </div>
+        <Card className="h-fit sticky top-24">
+          <CardHeader>
+            <CardTitle>Editar {selectedBlock.type}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <PropertyEditor 
+              schema={COMPONENT_REGISTRY[selectedBlock.type].schema as any} 
+              props={selectedBlock.props}
+              onChange={(newProps) => updateBlockProps(selectedBlock.id, newProps)}
+            />
+          </CardContent>
+        </Card>
       )}
     </div>
   );
