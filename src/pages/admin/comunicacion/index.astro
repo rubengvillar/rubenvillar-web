@@ -1,4 +1,6 @@
 ---
+export const prerender = false;
+
 import AdminLayout from '@/layouts/AdminLayout.astro';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '@rubenvillar/design-system-astro';
 import { getMessages, getNotifications, markMessageAsRead, markNotificationAsRead } from '@/libs/services/messages';
