@@ -2,8 +2,8 @@
 export const prerender = false;
 
 import AdminLayout from '@/layouts/AdminLayout.astro';
-import { Card, CardHeader, CardTitle, CardContent, Button } from '@rubenvillar/design-system-astro';
-import { getMessages, getNotifications, markMessageAsRead, markNotificationAsRead } from '@/libs/services/messages';
+import CommunicationManager from '@/components/admin/CommunicationManager';
+import { getMessages, getNotifications } from '@/libs/services/messages';
 
 let messages: any[] = [];
 let notifications: any[] = [];
@@ -18,40 +18,9 @@ try {
 } catch (e) {
   console.warn('Error cargando mensajes', e);
 }
-
-const handleMarkAsRead = async (id: string, isMessage: boolean) => {
-  if (isMessage) {
-    await markMessageAsRead(id);
-  } else {
-    await markNotificationAsRead(id);
-  }
-};
 ---
 
 <AdminLayout title="Comunicación">
   <h1 class="text-2xl font-bold mb-6">Comunicación</h1>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-    <Card>
-      <CardHeader><CardTitle>Mensajes</CardTitle></CardHeader>
-      <CardContent>
-        {messages.map(m => (
-          <div class="border-b p-2 flex justify-between">
-            {m.content}
-            {!m.read && <Button onClick={() => handleMarkAsRead(m.id, true)}>Leído</Button>}
-          </div>
-        ))}
-      </CardContent>
-    </Card>
-    <Card>
-      <CardHeader><CardTitle>Notificaciones</CardTitle></CardHeader>
-      <CardContent>
-        {notifications.map(n => (
-          <div class="border-b p-2 flex justify-between">
-            {n.message}
-            {!n.read && <Button onClick={() => handleMarkAsRead(n.id, false)}>Leído</Button>}
-          </div>
-        ))}
-      </CardContent>
-    </Card>
-  </div>
+  <CommunicationManager client:load initialMessages={messages} initialNotifications={notifications} />
 </AdminLayout>
