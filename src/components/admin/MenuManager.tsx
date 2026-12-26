@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Navigation, NavItem } from '@/libs/schemas/navigation/nav.schema';
+import { Button, Input, Card, CardHeader, CardTitle, CardContent } from '@rubenvillar/design-system-astro';
 
 interface Props {
   initialNavigation: Navigation;
@@ -9,10 +10,16 @@ interface Props {
 export default function MenuManager({ initialNavigation, onSave }: Props) {
   const [items, setItems] = useState<NavItem[]>(initialNavigation.items);
   const [newItem, setNewItem] = useState({ label: '', href: '' });
+  const [isSaving, setIsSaving] = useState(false);
 
   const handleSave = async () => {
-    await onSave({ items });
-    alert('Navegación guardada');
+    setIsSaving(true);
+    try {
+      await onSave({ items });
+      alert('Navegación guardada correctamente');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleAddItem = () => {
@@ -21,7 +28,6 @@ export default function MenuManager({ initialNavigation, onSave }: Props) {
         return;
     }
     
-    // Validación simple de formato de enlace (debe empezar por / o http)
     const isValidHref = newItem.href.startsWith('/') || newItem.href.startsWith('http');
     if (!isValidHref) {
         alert('El enlace debe ser relativo (ej: /inicio) o absoluto (ej: https://...)');
@@ -52,84 +58,118 @@ export default function MenuManager({ initialNavigation, onSave }: Props) {
   };
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl font-semibold">Ítems de Menú</h2>
-      
-      {/* List */}
-      <ul className="space-y-2">
-        {items.map((item, index) => (
-          <li key={item.id} className="border p-3 rounded flex justify-between items-center bg-card">
-            <div>
-              <p className="font-medium">{item.label}</p>
-              <p className="text-sm text-muted-foreground">{item.href}</p>
-              <p className="text-xs text-muted-foreground">Rol: {item.requiredRole || 'Todos'}</p>
-            </div>
-            <div className="flex gap-2">
-              <select
-                value={item.requiredRole || ''}
-                onChange={(e) => {
-                  const newItems = [...items];
-                  newItems[index] = { ...item, requiredRole: e.target.value as 'admin' | 'client' | undefined || undefined };
-                  setItems(newItems);
-                }}
-                className="p-1 border rounded text-sm"
-              >
-                <option value="">Todos</option>
-                <option value="admin">Admin</option>
-                <option value="client">Client</option>
-              </select>
-              <button 
-                onClick={() => moveItem(index, 'up')}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                ↑
-              </button>
-              <button 
-                onClick={() => moveItem(index, 'down')}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                ↓
-              </button>
-              <button 
-                onClick={() => handleDeleteItem(item.id)}
-                className="text-destructive hover:text-destructive/80"
-              >
-                Eliminar
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      {/* Add Form */}
-      <div className="border p-4 rounded bg-muted/50 space-y-2">
-        <h3 className="font-medium">Añadir nuevo ítem</h3>
-        <input 
-          placeholder="Etiqueta"
-          value={newItem.label}
-          onChange={(e) => setNewItem({...newItem, label: e.target.value})}
-          className="w-full p-2 border rounded"
-        />
-        <input 
-          placeholder="Enlace (ej: /servicios)"
-          value={newItem.href}
-          onChange={(e) => setNewItem({...newItem, href: e.target.value})}
-          className="w-full p-2 border rounded"
-        />
-        <button 
-          onClick={handleAddItem}
-          className="w-full bg-secondary text-secondary-foreground px-4 py-2 rounded"
-        >
-          Añadir a la lista
-        </button>
+    <div className="space-y-8 max-w-4xl">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold tracking-tight">Estructura del Menú</h2>
+        <Button onClick={handleSave} disabled={isSaving}>
+          {isSaving ? 'Guardando...' : 'Guardar Navegación'}
+        </Button>
       </div>
+      
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-4">
+          {items.length === 0 ? (
+            <Card className="border-dashed">
+              <CardContent className="py-8 text-center text-muted-foreground italic">
+                No hay ítems en el menú. Añade uno para comenzar.
+              </CardContent>
+            </Card>
+          ) : (
+            <ul className="space-y-3">
+              {items.map((item, index) => (
+                <li key={item.id}>
+                  <Card>
+                    <div className="p-4 flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="font-semibold truncate">{item.label}</p>
+                        <p className="text-sm text-muted-foreground truncate">{item.href}</p>
+                        <span className="inline-flex mt-1 items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                          Rol: {item.requiredRole || 'Público'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-col gap-1">
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => moveItem(index, 'up')}
+                            disabled={index === 0}
+                            aria-label="Subir"
+                          >
+                            ↑
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => moveItem(index, 'down')}
+                            disabled={index === items.length - 1}
+                            aria-label="Bajar"
+                          >
+                            ↓
+                          </Button>
+                        </div>
+                        <select
+                          value={item.requiredRole || ''}
+                          onChange={(e) => {
+                            const newItems = [...items];
+                            newItems[index] = { ...item, requiredRole: e.target.value as 'admin' | 'client' | undefined || undefined };
+                            setItems(newItems);
+                          }}
+                          className="h-9 rounded-md border border-input bg-background px-2 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        >
+                          <option value="">Público</option>
+                          <option value="admin">Admin</option>
+                          <option value="client">Cliente</option>
+                        </select>
+                        <Button 
+                          variant="destructive" 
+                          size="sm" 
+                          onClick={() => handleDeleteItem(item.id)}
+                        >
+                          Borrar
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
-      <button 
-        onClick={handleSave}
-        className="w-full bg-primary text-primary-foreground px-4 py-2 rounded font-bold"
-      >
-        Guardar cambios en Firestore
-      </button>
+        <div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Añadir enlace</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Etiqueta</label>
+                <Input 
+                  placeholder="Ej: Inicio, Servicios..."
+                  value={newItem.label}
+                  onChange={(e: any) => setNewItem({...newItem, label: e.target.value})}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Enlace</label>
+                <Input 
+                  placeholder="Ej: /inicio, https://..."
+                  value={newItem.href}
+                  onChange={(e: any) => setNewItem({...newItem, href: e.target.value})}
+                />
+              </div>
+              <Button 
+                variant="secondary"
+                onClick={handleAddItem}
+                className="w-full"
+              >
+                Añadir al menú
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }
