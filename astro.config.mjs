@@ -5,6 +5,7 @@ import tailwindVite from '@tailwindcss/vite';
 import adapter from '@astrojs/cloudflare';
 
 export default defineConfig({
+  output: 'server',
   adapter: adapter(),
   trailingSlash: 'always',
   integrations: [
@@ -16,6 +17,6 @@ export default defineConfig({
       tailwindVite(),
     ],
   },
-  site: 'https://rubenvillar-web.vercel.app',
+  site: 'https://rubenvillar.online',
   base: '/',
 });

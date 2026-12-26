@@ -6,6 +6,12 @@ const NAV_DOC_ID = 'navigation';
 const FIRESTORE_TIMEOUT_MS = 5000;
 
 export async function getNavigation(): Promise<Navigation> {
+  // En entorno de build (prerender), Firestore no siempre es alcanzable o seguro
+  if (import.meta.env.SSR && !import.meta.env.PUBLIC_FIREBASE_API_KEY) {
+    console.warn("ADVERTENCIA: API Key no encontrada durante el build. Retornando navegación por defecto.");
+    return DEFAULT_NAVIGATION;
+  }
+
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   try {
     const docRef = doc(db, 'site_config', NAV_DOC_ID);

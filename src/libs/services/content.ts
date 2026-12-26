@@ -23,6 +23,12 @@ export const PageSchema = z.object({
 export type Page = z.infer<typeof PageSchema>;
 
 export async function getPageContent(pageId: string) {
+  // En entorno de build (prerender), Firestore no siempre es alcanzable
+  if (import.meta.env.SSR && !import.meta.env.PUBLIC_FIREBASE_API_KEY) {
+    console.warn(`ADVERTENCIA: API Key no encontrada durante el build. Retornando null para página ${pageId}.`);
+    return null;
+  }
+
   const docRef = doc(db, CONTENT_COL, pageId);
   const snap = await getDoc(docRef);
   return snap.exists() ? (snap.data() as Page) : null;
