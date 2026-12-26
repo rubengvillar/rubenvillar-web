@@ -20,6 +20,7 @@ export async function sendMessage(data: Omit<Message, 'id' | 'createdAt' | 'read
 }
 
 export async function getMessages(filters?: { recipientId?: string; read?: boolean }) {
+  if (import.meta.env.SSR && !import.meta.env.PUBLIC_FIREBASE_API_KEY) return [];
   const ref = collection(db, MESSAGES_COL);
   let q = query(ref, orderBy('createdAt', 'desc'));
 
@@ -53,6 +54,7 @@ export async function createNotification(data: Omit<Notification, 'id' | 'create
 }
 
 export async function getNotifications(filters?: { read?: boolean }) {
+  if (import.meta.env.SSR && !import.meta.env.PUBLIC_FIREBASE_API_KEY) return [];
   const ref = collection(db, NOTIFICATIONS_COL);
   let q = query(ref, orderBy('createdAt', 'desc'));
 

@@ -23,15 +23,25 @@ export const PageSchema = z.object({
 export type Page = z.infer<typeof PageSchema>;
 
 export async function getPageContent(pageId: string) {
-  // En entorno de build (prerender), Firestore no siempre es alcanzable
-  if (import.meta.env.SSR && !import.meta.env.PUBLIC_FIREBASE_API_KEY) {
-    console.warn(`ADVERTENCIA: API Key no encontrada durante el build. Retornando null para página ${pageId}.`);
+  try {
+    // Si estamos en entorno de servidor y no hay variables de entorno, no intentamos conectar
+    if (import.meta.env.SSR && !import.meta.env.PUBLIC_FIREBASE_API_KEY) {
+      return null;
+    }
+
+    // timeoutPromise para evitar que Firestore bloquee el worker indefinidamente
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Firestore timeout')), 1000)
+    );
+
+    const docRef = doc(db, CONTENT_COL, pageId);
+    const snap = (await Promise.race([getDoc(docRef), timeoutPromise])) as any;
+    
+    return snap.exists() ? (snap.data() as Page) : null;
+  } catch (error) {
+    console.error(`Error crítico cargando página ${pageId}:`, error);
     return null;
   }
-
-  const docRef = doc(db, CONTENT_COL, pageId);
-  const snap = await getDoc(docRef);
-  return snap.exists() ? (snap.data() as Page) : null;
 }
 
 export async function getAllPages(): Promise<Page[]> {
