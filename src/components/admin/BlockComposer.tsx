@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { COMPONENT_REGISTRY } from '../blocks/registry';
 import { PropertyEditor } from './PropertyEditor';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
-import { Button, Card, CardHeader, CardTitle, CardContent, CardFooter } from '@rubenvillar/design-system-astro';
+import { ReactButton as Button } from '@rubenvillar/design-system-astro';
 
 interface BlockInstance {
   id: string;
@@ -87,17 +87,17 @@ export default function BlockComposer({ initialBlocks, pageId, onSave }: Props) 
                 {blocks.map((block, index) => (
                   <Draggable key={block.id} draggableId={block.id} index={index}>
                     {(provided) => (
-                      <Card 
+                      <div 
                         ref={provided.innerRef}
                         {...provided.draggableProps}
-                        className={`cursor-pointer transition-colors ${selectedBlockId === block.id ? 'border-primary' : 'border-border'}`}
+                        className={`rounded-xl border bg-card text-card-foreground shadow cursor-pointer transition-colors ${selectedBlockId === block.id ? 'border-primary' : 'border-border'}`}
                         onClick={() => setSelectedBlockId(block.id)}
                       >
                         <div {...provided.dragHandleProps} className="p-4 flex justify-between items-center">
                           <span className="font-medium">Bloque: {block.type}</span>
                           <Button variant="destructive" size="sm" onClick={(e) => removeBlock(e, block.id)}>Eliminar</Button>
                         </div>
-                      </Card>
+                      </div>
                     )}
                   </Draggable>
                 ))}
@@ -109,18 +109,18 @@ export default function BlockComposer({ initialBlocks, pageId, onSave }: Props) 
       </div>
 
       {selectedBlock && (
-        <Card className="h-fit sticky top-24">
-          <CardHeader>
-            <CardTitle>Editar {selectedBlock.type}</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <div className="h-fit sticky top-24 rounded-xl border bg-card text-card-foreground shadow">
+          <div className="p-6 border-b border-border">
+            <h3 className="font-semibold leading-none tracking-tight">Editar {selectedBlock.type}</h3>
+          </div>
+          <div className="p-6 pt-0">
             <PropertyEditor 
               schema={COMPONENT_REGISTRY[selectedBlock.type].schema as any} 
               props={selectedBlock.props}
               onChange={(newProps) => updateBlockProps(selectedBlock.id, newProps)}
             />
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
     </div>
   );

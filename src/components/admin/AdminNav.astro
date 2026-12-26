@@ -1,24 +1,71 @@
 ---
-import { getNavigation } from '@/libs/services/navigation';
+import { Sidebar, SidebarHeader, SidebarContent, SidebarItem } from '@rubenvillar/design-system-astro';
 
-const navigation = await getNavigation();
-const links = (navigation?.items as any[] || []).map(item => ({
-  label: item.label,
-  href: item.href
-}));
+const adminLinks = [
+  { label: 'Dashboard', href: '/admin/' },
+  { label: 'Contenido', href: '/admin/contenido/' },
+  { label: 'Comunicación', href: '/admin/comunicacion/' },
+  { label: 'Sistema y Menús', href: '/admin/sistema/' },
+];
+
+const currentPath = Astro.url.pathname;
 ---
 
-<nav class="w-64 border-r border-border h-screen p-4">
-  <ul class="space-y-2">
-    {links.map(link => (
-      <li>
-        <a 
-          href={link.href} 
-          class="block p-2 rounded hover:bg-muted transition-colors"
-        >
-          {link.label}
-        </a>
-      </li>
-    ))}
-  </ul>
-</nav>
+<div
+  id="admin-sidebar-backdrop"
+  class="fixed inset-0 bg-black/50 z-40 hidden md:hidden"
+  aria-hidden="true"
+></div>
+
+<Sidebar
+  id="admin-sidebar"
+  aria-label="Navegación de administración"
+  class="fixed inset-y-0 left-0 z-50 -translate-x-full md:translate-x-0 md:sticky md:top-0 transition-transform duration-200"
+>
+  <SidebarHeader class="flex items-center justify-between px-4 py-4 border-b border-border">
+    <a
+      href="/admin/"
+      class="text-lg font-bold tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1"
+    >
+      Admin Panel
+    </a>
+    <button
+      id="admin-sidebar-close"
+      type="button"
+      class="md:hidden p-1.5 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label="Cerrar menú de administración"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </SidebarHeader>
+
+  <SidebarContent class="p-3 space-y-1">
+    <nav aria-label="Secciones de administración">
+      <ul class="space-y-1">
+        {adminLinks.map((link) => {
+          const normalizedCurrent = currentPath.endsWith('/') ? currentPath : `${currentPath}/`;
+          const isActive = link.href === '/admin/'
+            ? normalizedCurrent === '/admin/'
+            : normalizedCurrent.startsWith(link.href);
+
+          return (
+            <li>
+              <SidebarItem
+                href={link.href}
+                active={isActive}
+                aria-current={isActive ? 'page' : undefined}
+                class={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  isActive ? 'bg-primary/10 text-primary font-semibold border-l-2 border-primary' : ''
+                }`}
+              >
+                {link.label}
+              </SidebarItem>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  </SidebarContent>
+</Sidebar>

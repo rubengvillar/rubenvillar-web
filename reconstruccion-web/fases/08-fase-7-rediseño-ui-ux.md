@@ -39,14 +39,14 @@ Esta fase aborda la modernización visual, la experiencia de usuario (UX/UI) y l
   - [x] Manejar estados de error / 404 para slugs no encontrados en la base de datos.
   - [x] Conectar `src/pages/index.astro` al flujo unificado de bloques de Firestore (`home`).
 
-- [ ] **7.3 Catálogo de Bloques y Constructor Web (`BlockComposer`)**
-  - [ ] Refactorizar `src/components/blocks/registry.ts` y schemas de Zod para soportar nuevos bloques:
-    - [ ] `Hero`: Con CTAs primario y secundario, badges y soporte de contraste estricto.
-    - [ ] `Stats`: Con semántica accesible y diseño de tarjeta adaptativo.
-    - [ ] `CardGrid` / `ProjectsShowcase`: Para mostrar proyectos o servicios destacados con enlaces interactivos.
-    - [ ] `ContactFormBlock`: Bloque de formulario para interacción directa.
-  - [ ] Actualizar `BlockComposer.tsx` para permitir seleccionar la página a editar (no solo fija `home`).
-  - [ ] Reemplazar llamadas a `alert()` en el editor por notificaciones in-line accesibles.
+- [x] **7.3 Catálogo de Bloques y Constructor Web (`BlockComposer`)**
+  - [x] Refactorizar `src/components/blocks/registry.ts` y schemas de Zod para soportar nuevos bloques:
+    - [x] `Hero`: Con CTAs primario y secundario, badges y soporte de contraste estricto.
+    - [x] `Stats`: Con semántica accesible y diseño de tarjeta adaptativo.
+    - [x] `CardGrid` / `ProjectsShowcase`: Para mostrar proyectos o servicios destacados con enlaces interactivos.
+    - [x] `ContactFormBlock`: Bloque de formulario para interacción directa.
+  - [x] Actualizar `BlockComposer.tsx` para permitir seleccionar la página a editar (no solo fija `home`).
+  - [x] Reemplazar llamadas a `alert()` en el editor por notificaciones in-line accesibles.
 
 - [x] **7.4 Accesibilidad (WCAG 2.2 AA) y Navegación Universal**
   - [x] Añadir "Skip Link" accesible ("Saltar al contenido principal") en `Root.astro`.

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Input, Label, FormField, ErrorMessage } from '@rubenvillar/design-system-astro';
+import { Input, Label } from '@rubenvillar/design-system-astro';
 
 interface PropertyEditorProps {
   schema: z.ZodObject<any>;
@@ -21,7 +21,7 @@ export function PropertyEditor({ schema, props, onChange }: PropertyEditorProps)
         const value = props[key] ?? '';
 
         return (
-          <FormField key={key}>
+          <div key={key} className="space-y-2">
             <Label className="capitalize">{key}</Label>
             {type === 'ZodString' ? (
               <Input
@@ -40,9 +40,11 @@ export function PropertyEditor({ schema, props, onChange }: PropertyEditorProps)
                 ))}
               </select>
             ) : (
-              <ErrorMessage>Tipo no soportado: {type}</ErrorMessage>
+              <p className="text-sm font-medium text-destructive">
+                Tipo no soportado: {type}
+              </p>
             )}
-          </FormField>
+          </div>
         );
       })}
     </div>
