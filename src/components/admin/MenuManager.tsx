@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Navigation, NavItem } from '@/libs/schemas/navigation/nav.schema';
-import { Button, Input, Card, CardHeader, CardTitle, CardContent } from '@rubenvillar/design-system-astro';
+import { ReactButton as Button } from '@rubenvillar/design-system-astro';
 
 interface Props {
   initialNavigation: Navigation;
@@ -69,16 +69,16 @@ export default function MenuManager({ initialNavigation, onSave }: Props) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-4">
           {items.length === 0 ? (
-            <Card className="border-dashed">
-              <CardContent className="py-8 text-center text-muted-foreground italic">
+            <div className="rounded-xl border border-dashed bg-card text-card-foreground shadow">
+              <div className="p-6 py-8 text-center text-muted-foreground italic">
                 No hay ítems en el menú. Añade uno para comenzar.
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           ) : (
             <ul className="space-y-3">
               {items.map((item, index) => (
                 <li key={item.id}>
-                  <Card>
+                  <div className="rounded-xl border border-border bg-card text-card-foreground shadow">
                     <div className="p-4 flex items-center justify-between gap-4">
                       <div className="min-w-0">
                         <p className="font-semibold truncate">{item.label}</p>
@@ -130,7 +130,7 @@ export default function MenuManager({ initialNavigation, onSave }: Props) {
                         </Button>
                       </div>
                     </div>
-                  </Card>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -138,25 +138,29 @@ export default function MenuManager({ initialNavigation, onSave }: Props) {
         </div>
 
         <div>
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Añadir enlace</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <div className="rounded-xl border border-border bg-card text-card-foreground shadow">
+            <div className="p-6 pb-3">
+              <h3 className="font-semibold leading-none tracking-tight text-lg">Añadir enlace</h3>
+            </div>
+            <div className="p-6 pt-0 space-y-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium">Etiqueta</label>
-                <Input 
+                <input 
+                  type="text"
                   placeholder="Ej: Inicio, Servicios..."
                   value={newItem.label}
-                  onChange={(e: any) => setNewItem({...newItem, label: e.target.value})}
+                  onChange={(e) => setNewItem({...newItem, label: e.target.value})}
+                  className="flex h-10 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 />
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium">Enlace</label>
-                <Input 
+                <input 
+                  type="text"
                   placeholder="Ej: /inicio, https://..."
                   value={newItem.href}
-                  onChange={(e: any) => setNewItem({...newItem, href: e.target.value})}
+                  onChange={(e) => setNewItem({...newItem, href: e.target.value})}
+                  className="flex h-10 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 />
               </div>
               <Button 
@@ -166,8 +170,8 @@ export default function MenuManager({ initialNavigation, onSave }: Props) {
               >
                 Añadir al menú
               </Button>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </div>
     </div>
