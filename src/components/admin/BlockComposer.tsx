@@ -1,8 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { COMPONENT_REGISTRY } from '../blocks/registry';
 import { PropertyEditor } from './PropertyEditor';
+import { VisualPreview } from './VisualPreview';
+import { Modal } from './modals/Modal';
+import { SeoEditorModal } from './modals/SeoEditorModal';
+import { VersionHistoryModal } from './modals/VersionHistoryModal';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
-import { ReactButton as Button } from '@rubenvillar/design-system-astro';
+import { ReactButton as Button } from '@rubengvillar/design-system-astro';
+import { savePageVersion } from '@/libs/services/content';
 
 interface BlockInstance {
   id: string;
@@ -10,118 +15,232 @@ interface BlockInstance {
   props: any;
 }
 
-interface Props {
-  initialBlocks: BlockInstance[];
-  pageId: string;
-  onSave: (pageId: string, blocks: BlockInstance[]) => Promise<void>;
+interface LandingPageData {
+  id: string;
+  title: string;
+  slug: string;
+  isActive: boolean;
+  blocks: BlockInstance[];
+  meta?: {
+    title?: string;
+    description?: string;
+    socialTitle?: string;
+    socialDescription?: string;
+    socialImage?: string;
+  };
 }
 
-export default function BlockComposer({ initialBlocks, pageId, onSave }: Props) {
-  const [blocks, setBlocks] = useState<BlockInstance[]>(initialBlocks);
-  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+interface Props {
+  initialPageData: LandingPageData;
+  onSave: (data: LandingPageData) => Promise<void>;
+}
+
+export default function BlockComposer({ initialPageData, onSave }: Props) {
+  const [pageData, setPageData] = useState<LandingPageData>(initialPageData);
+  const [selectedBlockIndex, setSelectedBlockIndex] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  
+  // Modals state
+  const [showSeoModal, setShowSeoModal] = useState(false);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [showEditBlockModal, setShowEditBlockModal] = useState(false);
 
   const save = async () => {
     setIsSaving(true);
     try {
-      await onSave(pageId, blocks);
-      // TODO: Implementar toast del sistema de diseño
-      alert('Página guardada correctamente');
+      // Guardar versión antes de actualizar la principal
+      await savePageVersion(pageData as any);
+      await onSave(pageData);
+      alert('Cambios guardados y nueva versión creada.');
+    } catch (err) {
+      console.error(err);
+      alert('Error al guardar la página.');
     } finally {
       setIsSaving(false);
     }
   };
 
   const addBlock = (type: keyof typeof COMPONENT_REGISTRY) => {
-    setBlocks([...blocks, { id: Date.now().toString(), type, props: {} }]);
+    const newBlock = { id: Date.now().toString(), type, props: {} };
+    setPageData({
+      ...pageData,
+      blocks: [...pageData.blocks, newBlock]
+    });
   };
 
-  const removeBlock = (e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
-    setBlocks(blocks.filter(b => b.id !== id));
-    if (selectedBlockId === id) setSelectedBlockId(null);
+  const removeBlock = (index: number) => {
+    const newBlocks = [...pageData.blocks];
+    newBlocks.splice(index, 1);
+    setPageData({ ...pageData, blocks: newBlocks });
+    setShowEditBlockModal(false);
   };
 
-  const updateBlockProps = (id: string, newProps: any) => {
-    setBlocks(blocks.map(b => b.id === id ? { ...b, props: newProps } : b));
+  const updateBlockProps = (index: number, newProps: any) => {
+    const newBlocks = [...pageData.blocks];
+    newBlocks[index] = { ...newBlocks[index], props: newProps };
+    setPageData({ ...pageData, blocks: newBlocks });
   };
 
   const onDragEnd = (result: DropResult) => {
     if (!result.destination) return;
-    const items = Array.from(blocks);
+    const items = Array.from(pageData.blocks);
     const [reorderedItem] = items.splice(result.source.index, 1);
     items.splice(result.destination.index, 0, reorderedItem);
-    setBlocks(items);
+    setPageData({ ...pageData, blocks: items });
   };
 
-  const selectedBlock = blocks.find(b => b.id === selectedBlockId);
+  const handleBlockClick = (index: number) => {
+    setSelectedBlockIndex(index);
+    setShowEditBlockModal(true);
+  };
+
+  const selectedBlock = selectedBlockIndex !== null ? pageData.blocks[selectedBlockIndex] : null;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-      <div className="space-y-6">
-        <Button 
-          onClick={save}
-          disabled={isSaving}
-          className="w-full"
-        >
-          {isSaving ? 'Guardando...' : 'Guardar cambios de la página'}
-        </Button>
-
-        <div className="flex gap-2 flex-wrap">
-          {Object.keys(COMPONENT_REGISTRY).map(type => (
-            <Button 
-              key={type}
-              variant="outline"
-              size="sm"
-              onClick={() => addBlock(type as any)}
-            >
-              + {type}
-            </Button>
-          ))}
-        </div>
-
-        <DragDropContext onDragEnd={onDragEnd}>
-          <Droppable droppableId="blocks">
-            {(provided) => (
-              <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-4">
-                {blocks.map((block, index) => (
-                  <Draggable key={block.id} draggableId={block.id} index={index}>
-                    {(provided) => (
-                      <div 
-                        ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        className={`rounded-xl border bg-card text-card-foreground shadow cursor-pointer transition-colors ${selectedBlockId === block.id ? 'border-primary' : 'border-border'}`}
-                        onClick={() => setSelectedBlockId(block.id)}
-                      >
-                        <div {...provided.dragHandleProps} className="p-4 flex justify-between items-center">
-                          <span className="font-medium">Bloque: {block.type}</span>
-                          <Button variant="destructive" size="sm" onClick={(e) => removeBlock(e, block.id)}>Eliminar</Button>
-                        </div>
-                      </div>
-                    )}
-                  </Draggable>
-                ))}
-                {provided.placeholder}
-              </div>
-            )}
-          </Droppable>
-        </DragDropContext>
-      </div>
-
-      {selectedBlock && (
-        <div className="h-fit sticky top-24 rounded-xl border bg-card text-card-foreground shadow">
-          <div className="p-6 border-b border-border">
-            <h3 className="font-semibold leading-none tracking-tight">Editar {selectedBlock.type}</h3>
-          </div>
-          <div className="p-6 pt-0">
-            <PropertyEditor 
-              schema={COMPONENT_REGISTRY[selectedBlock.type].schema as any} 
-              props={selectedBlock.props}
-              onChange={(newProps) => updateBlockProps(selectedBlock.id, newProps)}
+    <div className="flex flex-col gap-6">
+      {/* Barra de Herramientas Superior */}
+      <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md border border-border p-4 rounded-xl flex items-center justify-between shadow-sm">
+        <div className="flex items-center gap-4">
+          <h2 className="font-bold text-lg">{pageData.title}</h2>
+          <div className="flex items-center gap-2 px-3 py-1 bg-muted rounded-full border border-border">
+            <span className="text-xs font-medium uppercase tracking-wider">
+              {pageData.isActive ? 'Publicado' : 'Borrador'}
+            </span>
+            <input 
+              type="checkbox" 
+              checked={pageData.isActive} 
+              onChange={(e) => setPageData({ ...pageData, isActive: e.target.checked })}
+              className="w-4 h-4 accent-primary"
             />
           </div>
         </div>
+
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setShowSeoModal(true)}>
+            Configurar SEO
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setShowHistoryModal(true)}>
+            Ver Historial
+          </Button>
+          <Button 
+            onClick={save}
+            disabled={isSaving}
+            size="sm"
+          >
+            {isSaving ? 'Guardando...' : 'Guardar y Publicar'}
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Panel Lateral Izquierdo: Estructura y Bloques */}
+        <div className="lg:col-span-3 space-y-6">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-4 shadow-sm">
+            <h3 className="font-semibold text-sm">Añadir Bloques</h3>
+            <div className="grid grid-cols-2 gap-2">
+              {Object.keys(COMPONENT_REGISTRY).map(type => (
+                <Button 
+                  key={type}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => addBlock(type as any)}
+                  className="justify-start px-2 py-4 h-auto flex-col gap-1 items-center"
+                >
+                  <span className="text-[10px] text-muted-foreground uppercase font-bold">{type}</span>
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-border bg-card p-4 space-y-4 shadow-sm">
+            <h3 className="font-semibold text-sm">Orden de la Página</h3>
+            <DragDropContext onDragEnd={onDragEnd}>
+              <Droppable droppableId="blocks">
+                {(provided) => (
+                  <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-2">
+                    {pageData.blocks.map((block, index) => (
+                      <Draggable key={block.id} draggableId={block.id} index={index}>
+                        {(provided) => (
+                          <div 
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            {...provided.dragHandleProps}
+                            className="p-2 rounded-lg border border-border bg-background hover:border-primary transition-colors cursor-grab active:cursor-grabbing text-xs flex justify-between items-center group"
+                            onClick={() => handleBlockClick(index)}
+                          >
+                            <span className="capitalize">{block.type}</span>
+                            <span className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">Editar</span>
+                          </div>
+                        )}
+                      </Draggable>
+                    ))}
+                    {provided.placeholder}
+                  </div>
+                )}
+              </Droppable>
+            </DragDropContext>
+          </div>
+        </div>
+
+        {/* Área Central: Vista Previa Real */}
+        <div className="lg:col-span-9">
+          <VisualPreview 
+            blocks={pageData.blocks} 
+            onBlockClick={handleBlockClick} 
+          />
+        </div>
+      </div>
+
+      {/* MODALES */}
+      
+      {/* Modal Edición de Bloque */}
+      {selectedBlock && (
+        <Modal 
+          isOpen={showEditBlockModal} 
+          onClose={() => setShowEditBlockModal(false)} 
+          title={`Editar Bloque: ${selectedBlock.type}`}
+        >
+          <div className="space-y-6">
+            <PropertyEditor 
+              schema={COMPONENT_REGISTRY[selectedBlock.type].schema as any} 
+              props={selectedBlock.props}
+              onChange={(newProps) => updateBlockProps(selectedBlockIndex!, newProps)}
+            />
+            <div className="flex justify-between pt-6 border-t border-border">
+              <Button variant="destructive" size="sm" onClick={() => removeBlock(selectedBlockIndex!)}>
+                Eliminar Bloque
+              </Button>
+              <Button onClick={() => setShowEditBlockModal(false)}>
+                Confirmar
+              </Button>
+            </div>
+          </div>
+        </Modal>
       )}
+
+      {/* Modal SEO */}
+      <SeoEditorModal 
+        isOpen={showSeoModal} 
+        onClose={() => setShowSeoModal(false)}
+        initialData={pageData.meta || {}}
+        onSave={(metaData) => setPageData({ ...pageData, meta: metaData })}
+      />
+
+      {/* Modal Historial */}
+      <VersionHistoryModal 
+        isOpen={showHistoryModal}
+        onClose={() => setShowHistoryModal(false)}
+        pageId={pageData.id}
+        onRestore={(versionData) => {
+          setPageData({
+            ...pageData,
+            blocks: versionData.blocks,
+            meta: versionData.meta,
+            isActive: versionData.isActive
+          });
+          setShowHistoryModal(false);
+        }}
+      />
     </div>
   );
 }

@@ -3,24 +3,26 @@ export const prerender = false;
 
 import AdminLayout from '@/layouts/AdminLayout.astro';
 import BlockComposer from '@/components/admin/BlockComposer';
-import { getPageContent, updatePageBlocks } from '@/libs/services/content';
+import { getPageContent, savePageContent } from '@/libs/services/content';
 
 const pageId = 'home'; // Por ahora usamos una página fija
 const page = await getPageContent(pageId);
-type BlockInstance = { id: string; type: 'hero' | 'stats'; props: any };
-const initialBlocks: BlockInstance[] = (page?.blocks || []).map((b: any) => ({
-  id: b.id,
-  type: b.type as 'hero' | 'stats',
-  props: b.props,
-}));
+
+// Aseguramos que page cumpla con el formato esperado o inicializamos vacío
+const initialPageData = page || {
+  id: pageId,
+  title: 'Página de Inicio',
+  slug: '/',
+  isActive: false,
+  blocks: [],
+  meta: {}
+};
 ---
 
 <AdminLayout title="Constructor Web">
-  <h1 class="text-2xl font-bold mb-6">Constructor Web</h1>
   <BlockComposer 
     client:load 
-    initialBlocks={initialBlocks} 
-    pageId={pageId} 
-    onSave={(pageId: string, blocks: any) => updatePageBlocks(pageId, blocks)} 
+    initialPageData={initialPageData as any} 
+    onSave={(data: any) => savePageContent(data)} 
   />
 </AdminLayout>

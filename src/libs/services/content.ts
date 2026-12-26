@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, query, orderBy, limit } from 'firebase/firestore';
 import { db } from '@/firebase/client';
 import { LandingPageSchema, type LandingPage } from '@/libs/schemas/landing/landing.schema';
 
@@ -41,6 +41,18 @@ export async function savePageVersion(page: LandingPage) {
     LandingPageSchema.parse(page);
     const versionsCol = collection(db, CONTENT_COL, page.id, 'versions');
     await addDoc(versionsCol, { ...page, createdAt: new Date() });
+}
+
+export async function getPageVersions(pageId: string): Promise<any[]> {
+    const versionsCol = collection(db, CONTENT_COL, pageId, 'versions');
+    const q = query(versionsCol, orderBy('createdAt', 'desc'), limit(10));
+    const snap = await getDocs(q);
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+export async function deletePageVersion(pageId: string, versionId: string) {
+    const docRef = doc(db, CONTENT_COL, pageId, 'versions', versionId);
+    await deleteDoc(docRef);
 }
 
 export async function updatePageBlocks(pageId: string, blocks: LandingPage['blocks']) {
