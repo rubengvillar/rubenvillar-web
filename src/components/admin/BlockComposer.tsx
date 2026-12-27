@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { COMPONENT_REGISTRY } from '../blocks/registry';
 import { PropertyEditor } from './PropertyEditor';
 import { VisualPreview } from './VisualPreview';
@@ -6,7 +6,7 @@ import { Modal } from './modals/Modal';
 import { SeoEditorModal } from './modals/SeoEditorModal';
 import { VersionHistoryModal } from './modals/VersionHistoryModal';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
-import { ReactButton as Button } from '@rubengvillar/design-system-astro';
+import { ReactButton as Button } from '@rubenvillar/design-system-astro';
 import { savePageVersion } from '@/libs/services/content';
 
 interface BlockInstance {

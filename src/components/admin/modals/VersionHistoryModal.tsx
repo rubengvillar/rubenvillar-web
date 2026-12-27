@@ -1,5 +1,6 @@
 import { Modal } from './Modal';
-import { ReactButton as Button } from '@rubengvillar/design-system-astro';
+import { ReactButton as Button } from '@rubenvillar/design-system-astro';
+
 import { useEffect, useState } from 'react';
 import { getPageVersions, deletePageVersion } from '@/libs/services/content';
 

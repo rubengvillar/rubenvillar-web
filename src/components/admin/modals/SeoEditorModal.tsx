@@ -1,6 +1,11 @@
 import { Modal } from './Modal';
-import { ReactButton as Button, Input, Label, Textarea } from '@rubengvillar/design-system-astro';
+import { ReactButton as Button } from '@rubenvillar/design-system-astro';
 import { useState } from 'react';
+
+// Mocks para componentes de formulario que fallan al importar desde Astro
+const Input = (props: any) => <input {...props} className="w-full p-2 border rounded" />;
+const Label = ({ children }: any) => <label className="block text-sm font-medium">{children}</label>;
+const Textarea = (props: any) => <textarea {...props} className="w-full p-2 border rounded" />;
 
 interface SeoData {
   title?: string;

@@ -1,5 +1,13 @@
 import { ReactNode } from 'react';
-import { ReactButton as Button } from '@rubengvillar/design-system-astro';
+// Mock de Button para evitar errores de importación en React si el componente del DS falla en este contexto
+const Button = ({ children, onClick, variant, className }: any) => (
+  <button 
+    onClick={onClick} 
+    className={`px-4 py-2 rounded transition-colors ${variant === 'ghost' ? 'hover:bg-muted' : 'bg-primary text-primary-foreground'} ${className}`}
+  >
+    {children}
+  </button>
+);
 
 interface ModalProps {
   isOpen: boolean;

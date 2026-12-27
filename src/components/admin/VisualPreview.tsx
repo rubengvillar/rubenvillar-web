@@ -1,5 +1,12 @@
 import { COMPONENT_REGISTRY } from '../blocks/registry';
-import { ReactButton as Button, Card, CardHeader, CardTitle, CardContent, CardDescription } from '@rubengvillar/design-system-astro';
+import { Button } from '@rubenvillar/design-system-astro';
+
+// Usamos componentes mockeados para evitar errores de importación directa de astro-components en React
+const Card = ({ children, className }: any) => <div className={`border rounded-lg shadow ${className}`}>{children}</div>;
+const CardHeader = ({ children }: any) => <div className="p-4 border-b">{children}</div>;
+const CardTitle = ({ children, className }: any) => <h3 className={`font-semibold ${className}`}>{children}</h3>;
+const CardContent = ({ children }: any) => <div className="p-4">{children}</div>;
+const CardDescription = ({ children, className }: any) => <p className={`text-sm text-gray-500 ${className}`}>{children}</p>;
 
 interface VisualPreviewProps {
   blocks: any[];

@@ -18,16 +18,16 @@ Reconstrucción integral del constructor web para dotarlo de capacidades de edic
 - [x] **Servicio de Versionado:** Desarrollar funciones para guardar instantáneas, recuperar versiones y restaurar estados.
 
 #### 8.2 Interfaz de Edición Visual (UX/UI)
-- [ ] **Layout Dividido:** Implementar layout con vista previa (renderizado real, resizable) y panel lateral de bloques.
-- [ ] **Toggle de Estado:** Implementar toggle (Publicado/Borrador) visible en la barra superior del constructor.
-- [ ] **Barra de Herramientas:** Botones para "Editar SEO", "Historial de Versiones" y "Guardar".
+- [x] **Layout Dividido:** Implementar layout con vista previa (renderizado real, resizable) y panel lateral de bloques.
+- [x] **Toggle de Estado:** Implementar toggle (Publicado/Borrador) visible en la barra superior del constructor.
+- [x] **Barra de Herramientas:** Botones para "Editar SEO", "Historial de Versiones" y "Guardar".
 
 #### 8.3 Sistema de Edición y Modales
-- [ ] **Modal de Bloques:** Implementar disparador al hacer clic sobre un bloque en la vista previa para editar sus props.
-- [ ] **Modal de SEO:** Implementar modal dedicado para edición de metadatos, opengraph y esquemas de datos estructurados.
-- [ ] **Modal de Historial:** Interfaz para listar, previsualizar y restaurar versiones anteriores.
+- [x] **Modal de Bloques:** Implementar disparador al hacer clic sobre un bloque en la vista previa para editar sus props.
+- [x] **Modal de SEO:** Implementar modal dedicado para edición de metadatos, opengraph y esquemas de datos estructurados.
+- [x] **Modal de Historial:** Interfaz para listar, previsualizar y restaurar versiones anteriores.
 
 #### 8.4 Persistencia, Flujo y Verificación
-- [ ] **Flujo de Confirmación:** Implementar validación "en memoria" que solo persiste en Firestore tras la confirmación explícita del usuario.
-- [ ] **Consistencia de Estado:** Garantizar que la vista previa se sincronice automáticamente con el estado del editor sin recargar la página.
+- [x] **Flujo de Confirmación:** Implementar validación "en memoria" que solo persiste en Firestore tras la confirmación explícita del usuario.
+- [x] **Consistencia de Estado:** Garantizar que la vista previa se sincronice automáticamente con el estado del editor sin recargar la página.
 - [ ] **Pruebas de Integración:** Verificar el ciclo completo de creación, edición, guardado, versionado y publicación.

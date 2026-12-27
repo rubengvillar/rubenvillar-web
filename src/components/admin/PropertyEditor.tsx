@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { Input, Label } from '@rubenvillar/design-system-astro';
+
+// Mocks para evitar errores de importación directa de astro-components en React
+const Input = (props: any) => <input {...props} className="w-full p-2 border rounded" />;
+const Label = ({ children, className }: any) => <label className={`block text-sm font-medium ${className}`}>{children}</label>;
 
 interface PropertyEditorProps {
   schema: z.ZodObject<any>;
