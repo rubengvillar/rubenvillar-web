@@ -1,0 +1,24 @@
+---
+export const prerender = false;
+
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import BlockComposer from '@/components/admin/BlockComposer';
+import { getPageContent, savePageContent } from '@/libs/services/content';
+
+const { pageId } = Astro.params;
+const page = pageId ? await getPageContent(pageId) : null;
+
+if (!page) {
+    return Astro.rewrite('/404');
+}
+---
+
+<AdminLayout title={`Editando: ${page.title}`}>
+  <div className="max-w-7xl mx-auto px-4 py-8">
+    <BlockComposer 
+        client:load 
+        initialPageData={page as any} 
+        onSave={(data: any) => savePageContent(data)} 
+    />
+  </div>
+</AdminLayout>

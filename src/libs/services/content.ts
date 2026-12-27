@@ -60,6 +60,13 @@ export async function deletePage(pageId: string) {
     await deleteDoc(docRef);
 }
 
+export async function createPage(page: LandingPage) {
+    // Validar antes de guardar
+    LandingPageSchema.parse(page);
+    const docRef = doc(db, CONTENT_COL, page.id);
+    await setDoc(docRef, { ...page, createdAt: new Date(), updatedAt: new Date() });
+}
+
 export async function updatePageBlocks(pageId: string, blocks: LandingPage['blocks']) {
   // Validar bloques antes de actualizar
   const docRef = doc(db, CONTENT_COL, pageId);

@@ -2,27 +2,12 @@
 export const prerender = false;
 
 import AdminLayout from '@/layouts/AdminLayout.astro';
-import BlockComposer from '@/components/admin/BlockComposer';
-import { getPageContent, savePageContent } from '@/libs/services/content';
-
-const pageId = 'home'; // Por ahora usamos una página fija
-const page = await getPageContent(pageId);
-
-// Aseguramos que page cumpla con el formato esperado o inicializamos vacío
-const initialPageData = page || {
-  id: pageId,
-  title: 'Página de Inicio',
-  slug: '/',
-  isActive: false,
-  blocks: [],
-  meta: {}
-};
+import PageList from '@/components/admin/PageList';
 ---
 
-<AdminLayout title="Constructor Web">
-  <BlockComposer 
-    client:load 
-    initialPageData={initialPageData as any} 
-    onSave={(data: any) => savePageContent(data)} 
-  />
+<AdminLayout title="Gestión de Contenido">
+  <div className="max-w-5xl mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-8">Administración de Páginas</h1>
+    <PageList client:load />
+  </div>
 </AdminLayout>
