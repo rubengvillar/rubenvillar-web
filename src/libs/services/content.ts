@@ -55,6 +55,11 @@ export async function deletePageVersion(pageId: string, versionId: string) {
     await deleteDoc(docRef);
 }
 
+export async function deletePage(pageId: string) {
+    const docRef = doc(db, CONTENT_COL, pageId);
+    await deleteDoc(docRef);
+}
+
 export async function updatePageBlocks(pageId: string, blocks: LandingPage['blocks']) {
   // Validar bloques antes de actualizar
   const docRef = doc(db, CONTENT_COL, pageId);

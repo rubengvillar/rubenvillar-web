@@ -8,6 +8,7 @@ export interface NavItem {
   children?: NavItem[];
   isExternal?: boolean;
   requiredRole?: 'admin' | 'client';
+  variant?: 'link' | 'primary' | 'secondary' | 'outline' | 'ghost';
 }
 
 export const NavItemSchema: z.ZodLazy<z.ZodType<NavItem>> = z.lazy(() => z.object({
@@ -18,6 +19,7 @@ export const NavItemSchema: z.ZodLazy<z.ZodType<NavItem>> = z.lazy(() => z.objec
   children: z.array(NavItemSchema).optional(),
   isExternal: z.boolean().default(false),
   requiredRole: z.enum(['admin', 'client']).optional(),
+  variant: z.enum(['link', 'primary', 'secondary', 'outline', 'ghost']).default('link'),
 }));
 
 export const NavigationSchema = z.object({

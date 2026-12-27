@@ -1,9 +1,22 @@
 import { doc, getDoc, setDoc, type DocumentSnapshot } from 'firebase/firestore';
 import { db } from '@/firebase/client';
-import { NavigationSchema, DEFAULT_NAVIGATION, type Navigation } from '@/libs/schemas/navigation/nav.schema';
+import { NavigationSchema, DEFAULT_NAVIGATION, type Navigation, type NavItem } from '@/libs/schemas/navigation/nav.schema';
 
 const NAV_DOC_ID = 'navigation';
 const FIRESTORE_TIMEOUT_MS = 5000;
+
+function migrateNavItem(item: any): NavItem {
+  return {
+    id: item.id || Math.random().toString(36).substr(2, 9),
+    label: item.label || '',
+    href: item.href || '',
+    icon: item.icon,
+    children: Array.isArray(item.children) ? item.children.map(migrateNavItem) : [],
+    isExternal: item.isExternal ?? false,
+    requiredRole: item.requiredRole,
+    variant: item.variant || 'link',
+  };
+}
 
 export async function getNavigation(): Promise<Navigation> {
   // En entorno de build (prerender), Firestore no siempre es alcanzable o seguro
@@ -25,7 +38,12 @@ export async function getNavigation(): Promise<Navigation> {
     clearTimeout(timeoutId);
 
     if (!docSnap.exists()) return DEFAULT_NAVIGATION;
-    return NavigationSchema.parse(docSnap.data());
+    
+    const data = docSnap.data();
+    // Migración básica si faltan campos o estructura
+    const items = Array.isArray(data?.items) ? data.items.map(migrateNavItem) : DEFAULT_NAVIGATION.items;
+    
+    return NavigationSchema.parse({ items });
   } catch (error) {
     console.warn("Failed to fetch navigation from Firestore, returning fallback", error);
     return DEFAULT_NAVIGATION;

@@ -7,7 +7,14 @@ const navigation = await getNavigation().catch(() => null);
 const navItems = (navigation?.items as any[] || []).map(item => ({
   label: item.label,
   href: item.href,
-  isExternal: item.isExternal
+  isExternal: item.isExternal,
+  variant: item.variant || 'link',
+  children: item.children?.map((child: any) => ({
+    label: child.label,
+    href: child.href,
+    isExternal: child.isExternal,
+    variant: child.variant || 'link'
+  }))
 }));
 const currentPath = Astro.url.pathname;
 ---
@@ -25,21 +32,51 @@ const currentPath = Astro.url.pathname;
       <ul class="hidden md:flex items-center gap-6 text-sm font-medium">
         {navItems.map((item) => {
           const isActive = currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href));
+          const hasChildren = item.children && item.children.length > 0;
+          
+          const variantClasses = {
+            link: isActive ? 'text-primary font-semibold' : 'text-muted-foreground hover:text-foreground',
+            primary: 'bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:opacity-90',
+            secondary: 'bg-secondary text-secondary-foreground px-4 py-2 rounded-lg hover:bg-secondary/80',
+            outline: 'border border-border hover:bg-muted px-4 py-2 rounded-lg',
+            ghost: 'hover:bg-muted px-4 py-2 rounded-lg'
+          }[item.variant as keyof typeof variantClasses] || '';
+
           return (
-            <li>
+            <li class="relative group">
               <a
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
-                class={`transition-colors rounded-md px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
-                  isActive
-                    ? 'text-primary font-semibold'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                class={`transition-colors rounded-md px-2 py-1 flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${variantClasses}`}
                 target={item.isExternal ? '_blank' : undefined}
                 rel={item.isExternal ? 'noopener noreferrer' : undefined}
               >
                 {item.label}
+                {hasChildren && (
+                  <svg class="w-4 h-4 opacity-50 group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                )}
               </a>
+              
+              {hasChildren && (
+                <ul class="absolute left-0 top-full pt-2 w-48 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all z-50">
+                  <div class="bg-background border border-border rounded-xl shadow-xl p-2 space-y-1">
+                    {item.children.map((child: any) => (
+                      <li>
+                        <a
+                          href={child.href}
+                          class="block px-3 py-2 text-sm rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                          target={child.isExternal ? '_blank' : undefined}
+                          rel={child.isExternal ? 'noopener noreferrer' : undefined}
+                        >
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </div>
+                </ul>
+              )}
             </li>
           );
         })}
@@ -70,6 +107,8 @@ const currentPath = Astro.url.pathname;
       <ul class="flex flex-col gap-1 text-sm font-medium">
         {navItems.map((item) => {
           const isActive = currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href));
+          const hasChildren = item.children && item.children.length > 0;
+          
           return (
             <li>
               <a
@@ -85,6 +124,20 @@ const currentPath = Astro.url.pathname;
               >
                 {item.label}
               </a>
+              {hasChildren && (
+                <ul class="ml-4 mt-1 border-l border-border pl-2 space-y-1">
+                  {item.children.map((child: any) => (
+                    <li>
+                      <a
+                        href={child.href}
+                        class="block px-3 py-2 text-xs rounded-lg text-muted-foreground hover:bg-muted transition-colors"
+                      >
+                        {child.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           );
         })}
