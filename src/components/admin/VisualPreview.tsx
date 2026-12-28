@@ -1,5 +1,5 @@
 import { COMPONENT_REGISTRY } from '../blocks/registry';
-import { Button } from '@rubenvillar/design-system-astro';
+import { ReactButton as Button } from '@rubenvillar/design-system-astro';
 
 // Usamos componentes mockeados para evitar errores de importación directa de astro-components en React
 const Card = ({ children, className }: any) => <div className={`border rounded-lg shadow ${className}`}>{children}</div>;

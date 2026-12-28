@@ -24,7 +24,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
       <div className="bg-background rounded-xl p-6 w-full max-w-lg shadow-lg max-h-[90vh] flex flex-col overflow-hidden">
         <div className="flex justify-between items-center mb-4 flex-shrink-0">
           <h2 className="text-xl font-bold">{title}</h2>
-          <Button variant="ghost" size="sm" onClick={onClose}>Cerrar</Button>
+          <Button variant="ghost" onClick={onClose}>Cerrar</Button>
         </div>
         <div className="overflow-y-auto pr-2 flex-grow">
           {children}

@@ -5,7 +5,7 @@ import { VisualPreview } from './VisualPreview';
 import { Modal } from './modals/Modal';
 import { SeoEditorModal } from './modals/SeoEditorModal';
 import { VersionHistoryModal } from './modals/VersionHistoryModal';
-import { Button } from '@rubenvillar/design-system-astro';
+import { ReactButton as Button } from '@rubenvillar/design-system-astro';
 import { savePageVersion } from '@/libs/services/content';
 
 interface BlockInstance {
