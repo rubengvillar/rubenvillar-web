@@ -10,12 +10,8 @@ export async function getPageContent(pageId: string) {
       return null;
     }
 
-    const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Firestore timeout')), 1000)
-    );
-
     const docRef = doc(db, CONTENT_COL, pageId);
-    const snap = (await Promise.race([getDoc(docRef), timeoutPromise])) as any;
+    const snap = await getDoc(docRef);
     
     if (!snap.exists()) return null;
 
@@ -37,13 +33,16 @@ export async function getPageContent(pageId: string) {
     const result = LandingPageSchema.safeParse({ ...data, id: snap.id });
     
     if (!result.success) {
-      console.error(`Error de validación Zod en página ${pageId}:`, result.error);
+      console.error(`Error de validación Zod en página ${pageId}:`, result.error.format());
       return null; 
     }
 
     return result.data;
-  } catch (error) {
-    console.error(`Error crítico cargando página ${pageId}:`, error);
+  } catch (error: any) {
+    console.error(`Error detallado en getPageContent para ${pageId}:`, {
+      message: error?.message,
+      stack: error?.stack,
+    });
     return null;
   }
 }
