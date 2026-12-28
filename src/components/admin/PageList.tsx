@@ -46,7 +46,7 @@ export default function PageList() {
       await createPage({
         ...newPage,
         isActive: false,
-        blocks: [],
+        rows: [],
         meta: { title: newPage.title }
       } as any);
       setShowCreateModal(false);

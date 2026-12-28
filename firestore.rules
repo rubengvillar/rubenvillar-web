@@ -42,8 +42,12 @@ service cloud.firestore {
     }
 
     match /landing_pages/{pageId} {
-      allow read: if isValidLandingPage() || isAdmin();
+      allow read: if true;
       allow write: if isAdmin();
+
+      match /versions/{versionId} {
+        allow read, write: if isAdmin();
+      }
     }
 
     match /site_config/{configId} {

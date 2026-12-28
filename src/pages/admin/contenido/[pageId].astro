@@ -6,7 +6,15 @@ import BlockComposer from '@/components/admin/BlockComposer';
 import { getPageContent, savePageContent } from '@/libs/services/content';
 
 const { pageId } = Astro.params;
-const page = pageId ? await getPageContent(pageId) : null;
+let page = null;
+let error = null;
+
+try {
+    page = pageId ? await getPageContent(pageId) : null;
+} catch (e: any) {
+    error = e.message;
+    console.error(`Error cargando página ${pageId}:`, e);
+}
 
 if (!page) {
     return Astro.rewrite('/404');
