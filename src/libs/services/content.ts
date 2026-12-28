@@ -17,7 +17,31 @@ export async function getPageContent(pageId: string) {
     const docRef = doc(db, CONTENT_COL, pageId);
     const snap = (await Promise.race([getDoc(docRef), timeoutPromise])) as any;
     
-    return snap.exists() ? (snap.data() as LandingPage) : null;
+    if (!snap.exists()) return null;
+
+    let data = snap.data();
+    
+    // Migración de datos: convertir blocks antiguo a nuevo formato rows
+    if (!data.rows && data.blocks) {
+      data.rows = [{
+        id: 'migrated-row',
+        columns: [{
+          id: 'migrated-col',
+          colSpan: 12,
+          blocks: data.blocks
+        }]
+      }];
+    }
+
+    // Validación segura
+    const result = LandingPageSchema.safeParse({ ...data, id: snap.id });
+    
+    if (!result.success) {
+      console.error(`Error de validación Zod en página ${pageId}:`, result.error);
+      return null; 
+    }
+
+    return result.data;
   } catch (error) {
     console.error(`Error crítico cargando página ${pageId}:`, error);
     return null;
