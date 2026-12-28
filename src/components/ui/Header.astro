@@ -17,6 +17,20 @@ const navItems = (navigation?.items as any[] || []).map(item => ({
   }))
 }));
 const currentPath = Astro.url.pathname;
+
+const variantClasses: Record<string, string> = {
+  primary: 'bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:opacity-90',
+  secondary: 'bg-secondary text-secondary-foreground px-4 py-2 rounded-lg hover:bg-secondary/80',
+  outline: 'border border-border hover:bg-muted px-4 py-2 rounded-lg',
+  ghost: 'hover:bg-muted px-4 py-2 rounded-lg',
+};
+
+function getVariantClass(variant: string | undefined, isActive: boolean) {
+  if (!variant || variant === 'link') {
+    return isActive ? 'text-primary font-semibold' : 'text-muted-foreground hover:text-foreground';
+  }
+  return variantClasses[variant] ?? '';
+}
 ---
 
 <header class="border-b border-border px-4 py-3.5 bg-background/85 backdrop-blur-md sticky top-0 z-50 transition-colors">
@@ -34,15 +48,7 @@ const currentPath = Astro.url.pathname;
           const isActive = currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href));
           const hasChildren = item.children && item.children.length > 0;
           
-          const variantClasses: Record<string, string> = {
-            link: isActive ? 'text-primary font-semibold' : 'text-muted-foreground hover:text-foreground',
-            primary: 'bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:opacity-90',
-            secondary: 'bg-secondary text-secondary-foreground px-4 py-2 rounded-lg hover:bg-secondary/80',
-            outline: 'border border-border hover:bg-muted px-4 py-2 rounded-lg',
-            ghost: 'hover:bg-muted px-4 py-2 rounded-lg'
-          };
-          
-          const activeVariantClass = variantClasses[item.variant] || '';
+          const activeVariantClass = getVariantClass(item.variant, isActive);
 
           return (
             <li class="relative group">
