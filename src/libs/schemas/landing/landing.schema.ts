@@ -1,23 +1,31 @@
 import { z } from 'zod';
 import { COMPONENT_REGISTRY, type BlockType } from '@/components/blocks/registry';
 
+// Helper para convertir Timestamps de Firebase a Date
+const TimestampSchema = z.preprocess((val: any) => {
+  if (val && typeof val.toDate === 'function') return val.toDate();
+  if (val instanceof Date) return val;
+  if (typeof val === 'string' || typeof val === 'number') return new Date(val);
+  return val;
+}, z.date().optional());
+
 export const BlockSchema = z.object({
-  id: z.string(),
-  type: z.enum(Object.keys(COMPONENT_REGISTRY) as [BlockType, ...BlockType[]]).catch('hero'), // Default to 'hero' if invalid
-  props: z.record(z.string(), z.any()).default({}), // Default to empty object
+  id: z.string().default(() => Math.random().toString(36).substring(2, 9)),
+  type: z.string().default('hero'),
+  props: z.record(z.string(), z.any()).default({}),
 });
 
 export const ColumnSchema = z.object({
-  id: z.string(),
+  id: z.string().default(() => Math.random().toString(36).substring(2, 9)),
   colSpan: z.number().min(1).max(12).default(12),
   colSpanTablet: z.number().min(1).max(12).optional(),
   colSpanMobile: z.number().min(1).max(12).optional(),
-  blocks: z.array(BlockSchema),
+  blocks: z.array(BlockSchema).default([]),
 });
 
 export const RowSchema = z.object({
-  id: z.string(),
-  columns: z.array(ColumnSchema),
+  id: z.string().default(() => Math.random().toString(36).substring(2, 9)),
+  columns: z.array(ColumnSchema).default([]),
 });
 
 export const LandingPageSchema = z.object({
@@ -33,8 +41,8 @@ export const LandingPageSchema = z.object({
     socialTitle: z.string().optional(),
     socialDescription: z.string().optional(),
     socialImage: z.string().optional(),
-  }).optional(),
-  updatedAt: z.date().optional(),
+  }).default({}),
+  updatedAt: TimestampSchema,
 });
 
 export type Column = z.infer<typeof ColumnSchema>;
