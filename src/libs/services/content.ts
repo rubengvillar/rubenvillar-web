@@ -67,8 +67,8 @@ export async function createPage(page: LandingPage) {
     await setDoc(docRef, { ...page, createdAt: new Date(), updatedAt: new Date() });
 }
 
-export async function updatePageBlocks(pageId: string, blocks: LandingPage['blocks']) {
+export async function updatePageRows(pageId: string, rows: LandingPage['rows']) {
   // Validar bloques antes de actualizar
   const docRef = doc(db, CONTENT_COL, pageId);
-  await updateDoc(docRef, { blocks, updatedAt: new Date() });
+  await updateDoc(docRef, { rows, updatedAt: new Date() });
 }

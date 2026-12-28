@@ -27,8 +27,8 @@ const page = await getPageContent('cliente-home').catch(() => null);
       </div>
     </header>
 
-    {page?.blocks && page.blocks.length > 0 ? (
-      <BlockRenderer blocks={page.blocks} />
+    {page?.rows && page.rows.length > 0 ? (
+      <BlockRenderer rows={page.rows} />
     ) : (
       <section class="grid grid-cols-1 md:grid-cols-2 gap-6" aria-label="Resumen del portal de cliente">
         <article class="p-6 rounded-xl border border-border bg-card text-card-foreground shadow-sm">

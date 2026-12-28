@@ -5,8 +5,7 @@ import { VisualPreview } from './VisualPreview';
 import { Modal } from './modals/Modal';
 import { SeoEditorModal } from './modals/SeoEditorModal';
 import { VersionHistoryModal } from './modals/VersionHistoryModal';
-import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
-import { ReactButton as Button } from '@rubenvillar/design-system-astro';
+import { Button } from '@rubenvillar/design-system-astro';
 import { savePageVersion } from '@/libs/services/content';
 
 interface BlockInstance {
@@ -15,12 +14,25 @@ interface BlockInstance {
   props: any;
 }
 
+interface ColumnInstance {
+  id: string;
+  colSpan: number;
+  colSpanTablet?: number;
+  colSpanMobile?: number;
+  blocks: BlockInstance[];
+}
+
+interface RowInstance {
+  id: string;
+  columns: ColumnInstance[];
+}
+
 interface LandingPageData {
   id: string;
   title: string;
   slug: string;
   isActive: boolean;
-  blocks: BlockInstance[];
+  rows: RowInstance[];
   meta?: {
     title?: string;
     description?: string;
@@ -31,24 +43,47 @@ interface LandingPageData {
 }
 
 interface Props {
-  initialPageData: LandingPageData;
+  initialPageData: any;
   onSave: (data: LandingPageData) => Promise<void>;
 }
 
 export default function BlockComposer({ initialPageData, onSave }: Props) {
-  const [pageData, setPageData] = useState<LandingPageData>(initialPageData);
-  const [selectedBlockIndex, setSelectedBlockIndex] = useState<number | null>(null);
+  // Migración simple de datos antiguos (blocks -> rows/columns)
+  const getInitialRows = (): RowInstance[] => {
+    if (initialPageData.rows && initialPageData.rows.length > 0) return initialPageData.rows;
+    if (initialPageData.blocks && initialPageData.blocks.length > 0) {
+      return [{
+        id: 'initial-row',
+        columns: [{
+          id: 'initial-col',
+          colSpan: 12,
+          blocks: initialPageData.blocks
+        }]
+      }];
+    }
+    return [];
+  };
+
+  const [pageData, setPageData] = useState<LandingPageData>({
+    ...initialPageData,
+    rows: getInitialRows()
+  });
+  
+  const [previewMode, setPreviewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+  const [selectedBlockRef, setSelectedBlockRef] = useState<{ rowIndex: number, colIndex: number, blockIndex: number } | null>(null);
+  const [selectedColRef, setSelectedColRef] = useState<{ rowIndex: number, colIndex: number } | null>(null);
+  
   const [isSaving, setIsSaving] = useState(false);
   
   // Modals state
   const [showSeoModal, setShowSeoModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showEditBlockModal, setShowEditBlockModal] = useState(false);
+  const [showEditColModal, setShowEditColModal] = useState(false);
 
   const save = async () => {
     setIsSaving(true);
     try {
-      // Guardar versión antes de actualizar la principal
       await savePageVersion(pageData as any);
       await onSave(pageData);
       alert('Cambios guardados y nueva versión creada.');
@@ -60,41 +95,62 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
     }
   };
 
-  const addBlock = (type: keyof typeof COMPONENT_REGISTRY) => {
-    const newBlock = { id: Date.now().toString(), type, props: {} };
-    setPageData({
-      ...pageData,
-      blocks: [...pageData.blocks, newBlock]
-    });
+  const addRow = () => {
+    const newRow: RowInstance = {
+      id: Date.now().toString(),
+      columns: [{ id: `col-${Date.now()}`, colSpan: 12, blocks: [] }]
+    };
+    setPageData({ ...pageData, rows: [...pageData.rows, newRow] });
   };
 
-  const removeBlock = (index: number) => {
-    const newBlocks = [...pageData.blocks];
-    newBlocks.splice(index, 1);
-    setPageData({ ...pageData, blocks: newBlocks });
+  const addColumn = (rowIndex: number) => {
+    const newRows = [...pageData.rows];
+    newRows[rowIndex].columns.push({
+      id: `col-${Date.now()}`,
+      colSpan: 6,
+      blocks: []
+    });
+    setPageData({ ...pageData, rows: newRows });
+  };
+
+  const addBlockToColumn = (rowIndex: number, colIndex: number, type: keyof typeof COMPONENT_REGISTRY) => {
+    const newRows = [...pageData.rows];
+    const newBlock = { id: Date.now().toString(), type, props: {} };
+    newRows[rowIndex].columns[colIndex].blocks.push(newBlock);
+    setPageData({ ...pageData, rows: newRows });
+  };
+
+  const removeBlock = (rowIndex: number, colIndex: number, blockIndex: number) => {
+    const newRows = [...pageData.rows];
+    newRows[rowIndex].columns[colIndex].blocks.splice(blockIndex, 1);
+    setPageData({ ...pageData, rows: newRows });
     setShowEditBlockModal(false);
   };
 
-  const updateBlockProps = (index: number, newProps: any) => {
-    const newBlocks = [...pageData.blocks];
-    newBlocks[index] = { ...newBlocks[index], props: newProps };
-    setPageData({ ...pageData, blocks: newBlocks });
+  const updateBlockProps = (rowIndex: number, colIndex: number, blockIndex: number, newProps: any) => {
+    const newRows = [...pageData.rows];
+    newRows[rowIndex].columns[colIndex].blocks[blockIndex].props = newProps;
+    setPageData({ ...pageData, rows: newRows });
   };
 
-  const onDragEnd = (result: DropResult) => {
-    if (!result.destination) return;
-    const items = Array.from(pageData.blocks);
-    const [reorderedItem] = items.splice(result.source.index, 1);
-    items.splice(result.destination.index, 0, reorderedItem);
-    setPageData({ ...pageData, blocks: items });
+  const updateColumnProps = (rowIndex: number, colIndex: number, updates: Partial<ColumnInstance>) => {
+    const newRows = [...pageData.rows];
+    newRows[rowIndex].columns[colIndex] = { ...newRows[rowIndex].columns[colIndex], ...updates };
+    setPageData({ ...pageData, rows: newRows });
   };
 
-  const handleBlockClick = (index: number) => {
-    setSelectedBlockIndex(index);
+  const handleColClick = (rowIndex: number, colIndex: number) => {
+    setSelectedColRef({ rowIndex, colIndex });
+    setShowEditColModal(true);
+  };
+
+  const handleBlockClick = (rowIndex: number, colIndex: number, blockIndex: number) => {
+    setSelectedBlockRef({ rowIndex, colIndex, blockIndex });
     setShowEditBlockModal(true);
   };
 
-  const selectedBlock = selectedBlockIndex !== null ? pageData.blocks[selectedBlockIndex] : null;
+  const selectedBlock = selectedBlockRef ? pageData.rows[selectedBlockRef.rowIndex].columns[selectedBlockRef.colIndex].blocks[selectedBlockRef.blockIndex] : null;
+  const selectedCol = selectedColRef ? pageData.rows[selectedColRef.rowIndex].columns[selectedColRef.colIndex] : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -112,6 +168,19 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
               onChange={(e) => setPageData({ ...pageData, isActive: e.target.checked })}
               className="w-4 h-4 accent-primary"
             />
+          </div>
+          
+          {/* Selector de Vista Previa */}
+          <div className="flex bg-muted p-1 rounded-lg gap-1 border border-border">
+            {(['desktop', 'tablet', 'mobile'] as const).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setPreviewMode(mode)}
+                className={`px-3 py-1 text-xs rounded-md transition-all ${previewMode === mode ? 'bg-background shadow-sm font-bold' : 'text-muted-foreground'}`}
+              >
+                {mode.charAt(0).toUpperCase() + mode.slice(1)}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -133,68 +202,69 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Panel Lateral Izquierdo: Estructura y Bloques */}
+        {/* Panel Lateral Izquierdo */}
         <div className="lg:col-span-3 space-y-6">
           <div className="rounded-xl border border-border bg-card p-4 space-y-4 shadow-sm">
-            <h3 className="font-semibold text-sm">Añadir Bloques</h3>
-            <div className="grid grid-cols-2 gap-2">
-              {Object.keys(COMPONENT_REGISTRY).map(type => (
-                <Button 
-                  key={type}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => addBlock(type as any)}
-                  className="justify-start px-2 py-4 h-auto flex-col gap-1 items-center"
-                >
-                  <span className="text-[10px] text-muted-foreground uppercase font-bold">{type}</span>
-                </Button>
+            <h3 className="font-semibold text-sm">Añadir Estructura</h3>
+            <Button variant="outline" size="sm" className="w-full" onClick={addRow}>+ Nueva Fila</Button>
+          </div>
+
+          <div className="rounded-xl border border-border bg-card p-4 space-y-4 shadow-sm">
+            <h3 className="font-semibold text-sm">Árbol de Contenido</h3>
+            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+              {pageData.rows.map((row, rIdx) => (
+                <div key={row.id} className="p-3 border border-border rounded-lg bg-muted/30 space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] font-bold uppercase text-muted-foreground">Fila {rIdx + 1}</span>
+                    <Button variant="ghost" className="h-6 w-6 p-0 text-xs" onClick={() => addColumn(rIdx)}>+</Button>
+                  </div>
+                  <div className="space-y-2">
+                    {row.columns.map((col, cIdx) => (
+                      <div key={col.id} className="p-2 border border-border rounded-md bg-background">
+                        <div className="flex justify-between items-center mb-2">
+                          <span className="text-[9px] font-medium cursor-pointer hover:text-primary" onClick={() => handleColClick(rIdx, cIdx)}>Col {cIdx + 1} ({col.colSpan}/12)</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-1">
+                          {Object.keys(COMPONENT_REGISTRY).map(type => (
+                            <button 
+                              key={type}
+                              onClick={() => addBlockToColumn(rIdx, cIdx, type as any)}
+                              className="text-[8px] border border-dashed p-1 rounded hover:bg-muted"
+                            >
+                              + {type}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
-
-          <div className="rounded-xl border border-border bg-card p-4 space-y-4 shadow-sm">
-            <h3 className="font-semibold text-sm">Orden de la Página</h3>
-            <DragDropContext onDragEnd={onDragEnd}>
-              <Droppable droppableId="blocks">
-                {(provided) => (
-                  <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-2">
-                    {pageData.blocks.map((block, index) => (
-                      <Draggable key={block.id} draggableId={block.id} index={index}>
-                        {(provided) => (
-                          <div 
-                            ref={provided.innerRef}
-                            {...provided.draggableProps}
-                            {...provided.dragHandleProps}
-                            className="p-2 rounded-lg border border-border bg-background hover:border-primary transition-colors cursor-grab active:cursor-grabbing text-xs flex justify-between items-center group"
-                            onClick={() => handleBlockClick(index)}
-                          >
-                            <span className="capitalize">{block.type}</span>
-                            <span className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">Editar</span>
-                          </div>
-                        )}
-                      </Draggable>
-                    ))}
-                    {provided.placeholder}
-                  </div>
-                )}
-              </Droppable>
-            </DragDropContext>
-          </div>
         </div>
 
-        {/* Área Central: Vista Previa Real */}
-        <div className="lg:col-span-9">
-          <VisualPreview 
-            blocks={pageData.blocks} 
-            onBlockClick={handleBlockClick} 
-          />
+        {/* Área Central */}
+        <div className="lg:col-span-9 flex justify-center bg-muted/20 p-8 rounded-2xl min-h-[900px]">
+          <div className={`transition-all duration-300 w-full ${
+            previewMode === 'mobile' ? 'max-w-[375px]' : 
+            previewMode === 'tablet' ? 'max-w-[768px]' : 
+            'max-w-full'
+          }`}>
+            <VisualPreview 
+              rows={pageData.rows} 
+              onBlockClick={handleBlockClick}
+              onColClick={handleColClick}
+              viewport={previewMode}
+            />
+          </div>
         </div>
       </div>
 
       {/* MODALES */}
       
       {/* Modal Edición de Bloque */}
-      {selectedBlock && (
+      {selectedBlock && selectedBlockRef && (
         <Modal 
           isOpen={showEditBlockModal} 
           onClose={() => setShowEditBlockModal(false)} 
@@ -204,10 +274,10 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
             <PropertyEditor 
               schema={COMPONENT_REGISTRY[selectedBlock.type].schema as any} 
               props={selectedBlock.props}
-              onChange={(newProps) => updateBlockProps(selectedBlockIndex!, newProps)}
+              onChange={(newProps) => updateBlockProps(selectedBlockRef.rowIndex, selectedBlockRef.colIndex, selectedBlockRef.blockIndex, newProps)}
             />
             <div className="flex justify-between pt-6 border-t border-border">
-              <Button variant="destructive" size="sm" onClick={() => removeBlock(selectedBlockIndex!)}>
+              <Button variant="destructive" size="sm" onClick={() => removeBlock(selectedBlockRef.rowIndex, selectedBlockRef.colIndex, selectedBlockRef.blockIndex)}>
                 Eliminar Bloque
               </Button>
               <Button onClick={() => setShowEditBlockModal(false)}>
@@ -218,7 +288,37 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
         </Modal>
       )}
 
-      {/* Modal SEO */}
+      {/* Modal Edición de Columna */}
+      {selectedCol && selectedColRef && (
+        <Modal 
+          isOpen={showEditColModal} 
+          onClose={() => setShowEditColModal(false)} 
+          title="Configurar Columna"
+        >
+          <div className="space-y-4">
+            <div>
+              <span>Ancho Escritorio (1-12)</span>
+              <input 
+                type="number" min="1" max="12" 
+                value={selectedCol.colSpan} 
+                onChange={(e) => updateColumnProps(selectedColRef.rowIndex, selectedColRef.colIndex, { colSpan: parseInt(e.target.value) })}
+                className="w-full p-2 border rounded"
+              />
+            </div>
+            <div>
+              <span>Ancho Tablet (opcional)</span>
+              <input 
+                type="number" min="1" max="12" 
+                value={selectedCol.colSpanTablet || ''} 
+                onChange={(e) => updateColumnProps(selectedColRef.rowIndex, selectedColRef.colIndex, { colSpanTablet: e.target.value ? parseInt(e.target.value) : undefined })}
+                className="w-full p-2 border rounded"
+              />
+            </div>
+            <Button className="w-full" onClick={() => setShowEditColModal(false)}>Confirmar</Button>
+          </div>
+        </Modal>
+      )}
+
       <SeoEditorModal 
         isOpen={showSeoModal} 
         onClose={() => setShowSeoModal(false)}
@@ -226,7 +326,6 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
         onSave={(metaData) => setPageData({ ...pageData, meta: metaData })}
       />
 
-      {/* Modal Historial */}
       <VersionHistoryModal 
         isOpen={showHistoryModal}
         onClose={() => setShowHistoryModal(false)}
@@ -234,7 +333,7 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
         onRestore={(versionData) => {
           setPageData({
             ...pageData,
-            blocks: versionData.blocks,
+            rows: versionData.rows || [],
             meta: versionData.meta,
             isActive: versionData.isActive
           });

@@ -7,13 +7,26 @@ export const BlockSchema = z.object({
   props: z.record(z.string(), z.any()),
 });
 
+export const ColumnSchema = z.object({
+  id: z.string(),
+  colSpan: z.number().min(1).max(12).default(12),
+  colSpanTablet: z.number().min(1).max(12).optional(),
+  colSpanMobile: z.number().min(1).max(12).optional(),
+  blocks: z.array(BlockSchema),
+});
+
+export const RowSchema = z.object({
+  id: z.string(),
+  columns: z.array(ColumnSchema),
+});
+
 export const LandingPageSchema = z.object({
   id: z.string(),
   slug: z.string(),
   title: z.string(),
   isActive: z.boolean().default(false),
   requiredRole: z.enum(['public', 'client', 'admin']).optional(),
-  blocks: z.array(BlockSchema),
+  rows: z.array(RowSchema).default([]),
   meta: z.object({
     title: z.string().optional(),
     description: z.string().optional(),
@@ -24,4 +37,6 @@ export const LandingPageSchema = z.object({
   updatedAt: z.date().optional(),
 });
 
+export type Column = z.infer<typeof ColumnSchema>;
+export type Row = z.infer<typeof RowSchema>;
 export type LandingPage = z.infer<typeof LandingPageSchema>;

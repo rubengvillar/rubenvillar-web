@@ -9,13 +9,21 @@ const CardContent = ({ children }: any) => <div className="p-4">{children}</div>
 const CardDescription = ({ children, className }: any) => <p className={`text-sm text-gray-500 ${className}`}>{children}</p>;
 
 interface VisualPreviewProps {
-  blocks: any[];
-  onBlockClick: (index: number) => void;
+  rows: any[];
+  onBlockClick: (rowIndex: number, colIndex: number, blockIndex: number) => void;
+  onColClick: (rowIndex: number, colIndex: number) => void;
+  viewport?: 'desktop' | 'tablet' | 'mobile';
 }
 
-export function VisualPreview({ blocks, onBlockClick }: VisualPreviewProps) {
+export function VisualPreview({ rows, onBlockClick, onColClick, viewport = 'desktop' }: VisualPreviewProps) {
+  const containerClasses = {
+    desktop: 'w-full',
+    tablet: 'max-w-3xl mx-auto',
+    mobile: 'max-w-sm mx-auto',
+  };
+
   return (
-    <div className="bg-background rounded-xl border border-border shadow-2xl overflow-hidden min-h-[800px]">
+    <div className={`bg-background rounded-xl border border-border shadow-2xl overflow-hidden min-h-[800px] transition-all duration-300 ${containerClasses[viewport]}`}>
       <div className="bg-muted/30 p-2 border-b border-border flex items-center gap-2">
         <div className="flex gap-1.5">
           <div className="w-3 h-3 rounded-full bg-destructive/20 border border-destructive/30" />
@@ -23,31 +31,51 @@ export function VisualPreview({ blocks, onBlockClick }: VisualPreviewProps) {
           <div className="w-3 h-3 rounded-full bg-success/20 border border-success/30" />
         </div>
         <div className="bg-background rounded-md px-4 py-1 text-xs text-muted-foreground w-full max-w-md mx-auto text-center border border-border">
-          vista-previa-en-tiempo-real.local
+          {viewport === 'desktop' ? 'vista-previa.local' : viewport === 'tablet' ? 'vista-previa-tablet.local' : 'vista-previa-mobile.local'}
         </div>
       </div>
       
       <div className="relative">
-        {blocks.length === 0 ? (
+        {rows.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-40 text-muted-foreground">
             <p className="text-xl font-medium">La página está vacía</p>
-            <p>Añade bloques desde el panel lateral</p>
+            <p>Añade filas y columnas desde el panel lateral</p>
           </div>
         ) : (
-          <div className="divide-y divide-border/50">
-            {blocks.map((block, index) => (
-              <div 
-                key={block.id || index} 
-                className="group relative cursor-pointer hover:ring-2 hover:ring-primary hover:ring-inset transition-all"
-                onClick={() => onBlockClick(index)}
-              >
-                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex gap-2">
-                  <div className="bg-primary text-primary-foreground text-[10px] font-bold px-2 py-0.5 rounded shadow-sm">
-                    {block.type.toUpperCase()}
+          <div className="flex flex-col gap-8 p-4">
+            {rows.map((row, rowIndex) => (
+              <div key={row.id || rowIndex} className="grid grid-cols-12 gap-4 border border-dashed border-border/40 p-2 rounded-lg relative group/row">
+                <div className="absolute -top-3 -left-3 bg-muted text-[8px] uppercase font-bold px-1 rounded opacity-0 group-hover/row:opacity-100 transition-opacity">Fila {rowIndex + 1}</div>
+                {row.columns.map((column: any, colIndex: number) => (
+                  <div 
+                    key={column.id || colIndex} 
+                    className={`
+                      col-span-12 
+                      md:col-span-${column.colSpanTablet || column.colSpan || 12} 
+                      lg:col-span-${column.colSpan || 12}
+                      border border-dotted border-border/30 p-1 rounded min-h-[50px] relative group/col
+                      cursor-pointer hover:bg-muted/10
+                    `}
+                    onClick={(e) => { e.stopPropagation(); onColClick(rowIndex, colIndex); }}
+                  >
+                    <div className="absolute -top-2 left-2 bg-muted text-[8px] px-1 rounded opacity-0 group-hover/col:opacity-100 transition-opacity">Col {column.colSpan}</div>
+                    {column.blocks.map((block: any, blockIndex: number) => (
+                      <div 
+                        key={block.id || blockIndex} 
+                        className="group relative cursor-pointer hover:ring-2 hover:ring-primary hover:ring-inset transition-all mb-2 last:mb-0"
+                        onClick={(e) => { e.stopPropagation(); onBlockClick(rowIndex, colIndex, blockIndex); }}
+                      >
+                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex gap-2">
+                          <div className="bg-primary text-primary-foreground text-[10px] font-bold px-2 py-0.5 rounded shadow-sm">
+                            {block.type.toUpperCase()}
+                          </div>
+                        </div>
+                        
+                        <BlockPreview type={block.type} props={block.props} />
+                      </div>
+                    ))}
                   </div>
-                </div>
-                
-                <BlockPreview type={block.type} props={block.props} />
+                ))}
               </div>
             ))}
           </div>

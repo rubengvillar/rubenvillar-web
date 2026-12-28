@@ -16,5 +16,5 @@ if (!page || (page.requiredRole && page.requiredRole !== 'public')) {
 ---
 
 <RootLayout title={`${page.title} - Rubén Villar`} description={`Página ${page.title}`}>
-  <BlockRenderer blocks={page.blocks} />
+  <BlockRenderer rows={page.rows || []} />
 </RootLayout>

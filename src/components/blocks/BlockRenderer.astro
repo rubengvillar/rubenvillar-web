@@ -1,19 +1,25 @@
 ---
 import { COMPONENT_REGISTRY } from './registry';
+import { type Row } from '@/libs/schemas/landing/landing.schema';
 
 interface Props {
-  blocks: { type: keyof typeof COMPONENT_REGISTRY; props: any }[];
+  rows: Row[];
 }
 
-const { blocks } = Astro.props;
+const { rows } = Astro.props;
 ---
 
-{blocks.map((block) => {
-  const RegistryItem = COMPONENT_REGISTRY[block.type];
-  if (!RegistryItem) {
-    console.warn(`Bloque no encontrado: ${block.type}`);
-    return null;
-  }
-  const Component = RegistryItem.component;
-  return <Component {...block.props} />;
-})}
+{rows.map((row) => (
+  <div class="grid grid-cols-12 gap-4">
+    {row.columns.map((column) => (
+      <div class={`col-span-12 md:col-span-${column.colSpanTablet || column.colSpan} lg:col-span-${column.colSpan || 12}`}>
+        {column.blocks.map((block) => {
+          const RegistryItem = COMPONENT_REGISTRY[block.type];
+          if (!RegistryItem) return null;
+          const Component = RegistryItem.component;
+          return <Component {...(block.props as any)} />;
+        })}
+      </div>
+    ))}
+  </div>
+))}

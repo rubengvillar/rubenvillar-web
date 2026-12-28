@@ -7,7 +7,7 @@ const FIRESTORE_TIMEOUT_MS = 5000;
 
 function migrateNavItem(item: any): NavItem {
   return {
-    id: item.id || Math.random().toString(36).substr(2, 9),
+    id: item.id || Math.random().toString(36).slice(2, 11),
     label: item.label || '',
     href: item.href || '',
     icon: item.icon,
@@ -35,20 +35,20 @@ export async function getNavigation(): Promise<Navigation> {
       );
     });
     const docSnap = await Promise.race([getDoc(docRef), timeoutPromise]);
-    clearTimeout(timeoutId);
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
 
     if (!docSnap.exists()) return DEFAULT_NAVIGATION;
     
     const data = docSnap.data();
-    // Migración básica si faltan campos o estructura
-    const items = Array.isArray(data?.items) ? data.items.map(migrateNavItem) : DEFAULT_NAVIGATION.items;
+    // Acceso seguro a propiedad 'items'
+    const rawItems = (data as any)['items'];
+    const items = Array.isArray(rawItems) ? rawItems.map(migrateNavItem) : DEFAULT_NAVIGATION.items;
     
     return NavigationSchema.parse({ items });
   } catch (error) {
     console.warn("Failed to fetch navigation from Firestore, returning fallback", error);
-    return DEFAULT_NAVIGATION;
-  } finally {
     if (timeoutId !== undefined) clearTimeout(timeoutId);
+    return DEFAULT_NAVIGATION;
   }
 }
 
