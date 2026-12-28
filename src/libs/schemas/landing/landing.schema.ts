@@ -3,8 +3,8 @@ import { COMPONENT_REGISTRY, type BlockType } from '@/components/blocks/registry
 
 export const BlockSchema = z.object({
   id: z.string(),
-  type: z.enum(Object.keys(COMPONENT_REGISTRY) as [BlockType, ...BlockType[]]),
-  props: z.record(z.string(), z.any()),
+  type: z.enum(Object.keys(COMPONENT_REGISTRY) as [BlockType, ...BlockType[]]).catch('hero'), // Default to 'hero' if invalid
+  props: z.record(z.string(), z.any()).default({}), // Default to empty object
 });
 
 export const ColumnSchema = z.object({

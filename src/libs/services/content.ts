@@ -15,18 +15,31 @@ export async function getPageContent(pageId: string) {
     
     if (!snap.exists()) return null;
 
-    let data = snap.data();
+    let data = snap.data() as Record<string, any>;
+    
+    // Convertir Firestore Timestamps a Date
+    const convertData = (obj: any): any => {
+      if (obj === null || typeof obj !== 'object') return obj;
+      if (obj.toDate && typeof obj.toDate === 'function') return obj.toDate();
+      if (Array.isArray(obj)) return obj.map(convertData);
+      return Object.keys(obj).reduce((acc: any, key: string) => {
+        acc[key] = convertData(obj[key]);
+        return acc;
+      }, {});
+    };
+    data = convertData(data);
     
     // Migración de datos: convertir blocks antiguo a nuevo formato rows
-    if (!data.rows && data.blocks) {
-      data.rows = [{
+    if (!data['rows'] && data['blocks']) {
+      data['rows'] = [{
         id: 'migrated-row',
         columns: [{
           id: 'migrated-col',
           colSpan: 12,
-          blocks: data.blocks
+          blocks: data['blocks']
         }]
       }];
+      delete data['blocks'];
     }
 
     // Validación segura
