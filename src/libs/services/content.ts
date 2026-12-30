@@ -1,10 +1,20 @@
 import { collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, query, orderBy, limit } from 'firebase/firestore';
 import { db } from '@/firebase/client';
 import { LandingPageSchema, type LandingPage } from '@/libs/schemas/landing/landing.schema';
+import { createKVService } from '@/libs/cloudflare/kv';
 
 const CONTENT_COL = 'landing_pages';
+const CACHE_TTL = 60 * 60; // 1 hora de caché para páginas estáticas
 
-export async function getPageContent(pageId: string) {
+export async function getPageContent(pageId: string, kvBinding?: KVNamespace) {
+  const cache = kvBinding ? createKVService(kvBinding) : null;
+  const cacheKey = `landing:${pageId}`;
+
+  if (cache) {
+    const cached = await cache.get<LandingPage>(cacheKey);
+    if (cached) return cached;
+  }
+
   try {
     if (import.meta.env.SSR && !import.meta.env.PUBLIC_FIREBASE_API_KEY) {
       return null;
@@ -50,6 +60,10 @@ export async function getPageContent(pageId: string) {
       return null; 
     }
 
+    if (cache) {
+      await cache.set(cacheKey, result.data, CACHE_TTL);
+    }
+
     return result.data;
   } catch (error: any) {
     console.error(`Error detallado en getPageContent para ${pageId}:`, {
@@ -65,11 +79,15 @@ export async function getAllPages(): Promise<LandingPage[]> {
   return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<LandingPage, 'id'>) }));
 }
 
-export async function savePageContent(page: LandingPage) {
+export async function savePageContent(page: LandingPage, kvBinding?: KVNamespace) {
   // Validar antes de guardar
   LandingPageSchema.parse(page);
   const docRef = doc(db, CONTENT_COL, page.id);
   await setDoc(docRef, { ...page, updatedAt: new Date() }, { merge: true });
+  
+  if (kvBinding) {
+    await createKVService(kvBinding).delete(`landing:${page.id}`);
+  }
 }
 
 export async function savePageVersion(page: LandingPage) {
@@ -91,9 +109,12 @@ export async function deletePageVersion(pageId: string, versionId: string) {
     await deleteDoc(docRef);
 }
 
-export async function deletePage(pageId: string) {
+export async function deletePage(pageId: string, kvBinding?: KVNamespace) {
     const docRef = doc(db, CONTENT_COL, pageId);
     await deleteDoc(docRef);
+    if (kvBinding) {
+        await createKVService(kvBinding).delete(`landing:${pageId}`);
+    }
 }
 
 export async function createPage(page: LandingPage) {
@@ -103,8 +124,11 @@ export async function createPage(page: LandingPage) {
     await setDoc(docRef, { ...page, createdAt: new Date(), updatedAt: new Date() });
 }
 
-export async function updatePageRows(pageId: string, rows: LandingPage['rows']) {
+export async function updatePageRows(pageId: string, rows: LandingPage['rows'], kvBinding?: KVNamespace) {
   // Validar bloques antes de actualizar
   const docRef = doc(db, CONTENT_COL, pageId);
   await updateDoc(docRef, { rows, updatedAt: new Date() });
+  if (kvBinding) {
+    await createKVService(kvBinding).delete(`landing:${pageId}`);
+  }
 }
