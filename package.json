@@ -16,7 +16,7 @@
     "test:watch": "vitest",
     "generate-types": "wrangler types",
     "clean": "rimraf .astro .wrangler dist",
-    "w:dev": "wrangler dev --port 8788 --ip localhost --inspector-port 9230 --live-reload"
+    "w:dev": "build && wrangler dev --port 8788 --ip localhost --inspector-port 9230 --live-reload"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.7.0",
@@ -44,6 +44,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "cross-env": "^10.1.0",
     "happy-dom": "^21.0.4",
+    "rimraf": "^6.1.6",
     "sharp": "^0.33.5",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
