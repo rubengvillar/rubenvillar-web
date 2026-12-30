@@ -84,12 +84,17 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
   const save = async () => {
     setIsSaving(true);
     try {
-      await savePageVersion(pageData as any);
+      // Validar que onSave sea una función antes de llamar
+      if (typeof onSave !== 'function') {
+        throw new Error('onSave no es una función válida');
+      }
+
+      await savePageVersion(pageData);
       await onSave(pageData);
       alert('Cambios guardados y nueva versión creada.');
-    } catch (err) {
-      console.error(err);
-      alert('Error al guardar la página.');
+    } catch (err: any) {
+      console.error('Error al guardar:', err);
+      alert(`Error al guardar: ${err.message || 'Error desconocido'}`);
     } finally {
       setIsSaving(false);
     }
@@ -110,6 +115,18 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
       colSpan: 6,
       blocks: []
     });
+    setPageData({ ...pageData, rows: newRows });
+  };
+
+  const removeRow = (rowIndex: number) => {
+    const newRows = [...pageData.rows];
+    newRows.splice(rowIndex, 1);
+    setPageData({ ...pageData, rows: newRows });
+  };
+
+  const removeColumn = (rowIndex: number, colIndex: number) => {
+    const newRows = [...pageData.rows];
+    newRows[rowIndex].columns.splice(colIndex, 1);
     setPageData({ ...pageData, rows: newRows });
   };
 
@@ -216,13 +233,17 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
                 <div key={row.id} className="p-3 border border-border rounded-lg bg-muted/30 space-y-2">
                   <div className="flex justify-between items-center">
                     <span className="text-[10px] font-bold uppercase text-muted-foreground">Fila {rIdx + 1}</span>
-                    <Button variant="ghost" className="h-6 w-6 p-0 text-xs" onClick={() => addColumn(rIdx)}>+</Button>
+                    <div className="flex gap-1">
+                      <Button variant="ghost" className="h-6 w-6 p-0 text-xs" onClick={() => addColumn(rIdx)}>+</Button>
+                      <Button variant="destructive" className="h-6 w-6 p-0 text-xs text-red-500" onClick={() => removeRow(rIdx)}>🗑️</Button>
+                    </div>
                   </div>
                   <div className="space-y-2">
                     {row.columns.map((col, cIdx) => (
                       <div key={col.id} className="p-2 border border-border rounded-md bg-background">
                         <div className="flex justify-between items-center mb-2">
                           <span className="text-[9px] font-medium cursor-pointer hover:text-primary" onClick={() => handleColClick(rIdx, cIdx)}>Col {cIdx + 1} ({col.colSpan}/12)</span>
+                          <Button variant="destructive" className="h-5 w-5 p-0 text-xs text-red-500" onClick={(e) => { e.stopPropagation(); removeColumn(rIdx, cIdx); }}>🗑️</Button>
                         </div>
                         <div className="grid grid-cols-2 gap-1">
                           {Object.keys(COMPONENT_REGISTRY).map(type => (

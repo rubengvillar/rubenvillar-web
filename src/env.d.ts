@@ -21,5 +21,11 @@ declare namespace App {
       email: string;
       role: 'admin' | 'client';
     } | undefined;
+    runtime: {
+      env: {
+        SESSION: KVNamespace;
+        CACHE: KVNamespace;
+      };
+    };
   }
 }
