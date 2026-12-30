@@ -1,0 +1,8 @@
+---
+import { type ContainerProps } from '@/libs/schemas/blocks/container.schema';
+interface Props extends ContainerProps {}
+const { id, tailwindClasses, fluid = false } = Astro.props;
+---
+<div id={id} class:list={[fluid ? 'w-full' : 'container mx-auto', tailwindClasses]}>
+  <slot />
+</div>

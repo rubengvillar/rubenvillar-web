@@ -1,0 +1,8 @@
+---
+import { type ColumnProps } from '@/libs/schemas/blocks/column.schema';
+interface Props extends ColumnProps {}
+const { id, tailwindClasses } = Astro.props;
+---
+<div id={id} class:list={['flex-1', tailwindClasses]}>
+  <slot />
+</div>

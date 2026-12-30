@@ -1,0 +1,8 @@
+---
+import { type RowProps } from '@/libs/schemas/blocks/row.schema';
+interface Props extends RowProps {}
+const { id, tailwindClasses } = Astro.props;
+---
+<div id={id} class:list={['flex flex-wrap', tailwindClasses]}>
+  <slot />
+</div>

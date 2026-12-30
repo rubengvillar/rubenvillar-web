@@ -1,0 +1,8 @@
+---
+import { type TextProps } from '@/libs/schemas/blocks/text.schema';
+interface Props extends TextProps {}
+const { id, tailwindClasses, content }  = Astro.props;
+---
+<p id={id} class:list={[tailwindClasses]}>
+  {content}
+</p>

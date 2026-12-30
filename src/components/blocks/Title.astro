@@ -1,0 +1,9 @@
+---
+import { type TitleProps } from '@/libs/schemas/blocks/title.schema';
+interface Props extends TitleProps {}
+const { id, tailwindClasses, text, level = 'h2' } = Astro.props;
+const Tag = level;
+---
+<Tag id={id} class:list={[tailwindClasses]}>
+  {text}
+</Tag>

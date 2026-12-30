@@ -1,0 +1,12 @@
+---
+import { type ButtonProps } from '@/libs/schemas/blocks/button.schema';
+interface Props extends ButtonProps {}
+const { id, tailwindClasses, text, url, variant = 'primary' } = Astro.props;
+const baseStyles = 'px-4 py-2 rounded font-medium transition-colors inline-block';
+const variantStyles = variant === 'primary' 
+  ? 'bg-blue-600 text-white hover:bg-blue-700' 
+  : 'bg-gray-200 text-gray-800 hover:bg-gray-300';
+---
+<a id={id} href={url} class:list={[baseStyles, variantStyles, tailwindClasses]}>
+  {text}
+</a>
