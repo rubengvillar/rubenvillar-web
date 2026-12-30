@@ -57,12 +57,11 @@ wrangler pageconfig list
 ## Verificación post-migración
 
 ```bash
-# Verificar carga de landings
-curl -I https://rubenvillar.online/sobre-mi
-curl -I https://rubenvillar.online/l/sobre-mi  # Debe retornar 301 a /sobre-mi
+# Verificar migración de landings
+npm run verify-landing-migration
 
-# Verificar integridad de datos
-npm run verify-data-integrity
+# Verificar integridad de referencias (orders, projects, licenses)
+npm run verify-integrity
 
 # Verificar enlaces rotos
 npm run check-broken-links

@@ -47,3 +47,15 @@ Mejora de la experiencia de edición y persistencia.
     - [ ] Regeneración de sitemaps post-edición.
     - [ ] Limpieza automática de versiones antiguas de páginas.
     - [ ] Procesamiento pesado de metadatos de imágenes.
+
+### 10.5 Media Library Centralizada
+Centralización de activos visuales (imágenes, iconos SVG) para evitar duplicidad y optimizar recursos.
+- [ ] **Esquema de Datos (Firestore `media_assets`):** Implementar registro centralizado con `usedBy` (Array<string>).
+- [ ] **Servicio de Gestión (`src/libs/services/media.ts`):**
+    - [ ] `registerAsset`, `linkAsset`, `unlinkAsset`.
+    - [ ] `deleteAsset` (Protegido: verifica `usedBy.length === 0`).
+- [ ] **Seguridad (Security Rules):** Actualizar `firestore.rules` para impedir borrado si `usedBy` no está vacío.
+- [ ] **Componente de Optimización (`CloudinaryImage`):**
+    - [ ] Integración con URLs de Cloudinary (WebP/AVIF).
+    - [ ] Implementación de LQIP (blur-up).
+- [ ] **UI de Gestión:** Crear galería en el panel admin para listar, buscar y borrar activos.

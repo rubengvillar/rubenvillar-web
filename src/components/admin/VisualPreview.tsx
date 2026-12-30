@@ -141,9 +141,52 @@ function BlockPreview({ type, props }: { type: string, props: any }) {
     );
   }
 
-  return (
-    <div className="p-10 text-center bg-muted/20">
-      <p className="text-sm font-medium text-muted-foreground">Vista previa no disponible para {type}</p>
-    </div>
-  );
-}
+  if (type === 'container') {
+    return (
+      <div className={`p-4 ${props.fluid ? 'w-full' : 'container mx-auto'} ${props.tailwindClasses || ''}`}>
+        {props.children}
+      </div>
+    );
+  }
+
+  if (type === 'row') {
+    return (
+      <div className={`flex flex-wrap ${props.tailwindClasses || ''}`}>
+        {props.children}
+      </div>
+    );
+  }
+
+  if (type === 'column') {
+    return (
+      <div className={`flex-1 ${props.tailwindClasses || ''}`}>
+        {props.children}
+      </div>
+    );
+  }
+
+  if (type === 'title') {
+    const Tag = props.level || 'h2';
+    return (
+      <Tag className={`${props.tailwindClasses || ''}`}>
+        {props.text}
+      </Tag>
+    );
+  }
+
+  if (type === 'text') {
+    return (
+      <p className={`${props.tailwindClasses || ''}`}>
+        {props.content}
+      </p>
+    );
+  }
+
+  if (type === 'button') {
+    return (
+      <button className={`px-4 py-2 rounded font-medium ${props.variant === 'primary' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-800'} ${props.tailwindClasses || ''}`}>
+        {props.text}
+      </button>
+    );
+  }
+

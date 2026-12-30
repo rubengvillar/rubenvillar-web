@@ -16,10 +16,10 @@ La web se encuentra caída (`500 Internal Server Error`) debido a **variables de
     - [ ] Confirmar respuesta `200 OK` en rutas públicas clave.
 
 - [ ] **12.2 Estrategia de migración: Preparación y respaldo**
-    - [ ] Realizar exportación completa de Firestore (backup).
-    - [ ] Documentar mapeo de dependencias y acuerdos entre colecciones.
-    - [ ] Validar diferencias entre esquema actual y `LandingPageSchema` (blocks → rows).
-    - [ ] Crear script de transformación idempotente para landings.
+    - [x] Realizar exportación completa de Firestore (backup).
+    - [x] Documentar mapeo de dependencias y acuerdos entre colecciones.
+    - [x] Validar diferencias entre esquema actual y `LandingPageSchema` (blocks → rows).
+    - [x] Crear script de transformación idempotente para landings.
 
 - [ ] **12.3 Migración de datos**
     - [ ] Migrar colecciones de configuración (`site_config/*`, `navigation`).
