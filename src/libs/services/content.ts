@@ -56,7 +56,7 @@ export async function getPageContent(pageId: string, kvBinding?: KVNamespace) {
     const result = LandingPageSchema.safeParse({ ...data, id: snap.id });
     
     if (!result.success) {
-      console.error(`Error de validación Zod en página ${pageId}:`, result.error.format());
+      console.error(`Error de validación Zod en página ${pageId}:`, result.error);
       return null; 
     }
 

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { onCLS, onFID, onLCP, onINP, onTTFB } from 'web-vitals';
+import { onCLS, onLCP, onINP, onTTFB } from 'web-vitals';
 
 export const PerformanceMonitor = () => {
   useEffect(() => {
@@ -9,7 +9,6 @@ export const PerformanceMonitor = () => {
     }
 
     onCLS(sendToAnalytics);
-    onFID(sendToAnalytics);
     onLCP(sendToAnalytics);
     onINP(sendToAnalytics);
     onTTFB(sendToAnalytics);

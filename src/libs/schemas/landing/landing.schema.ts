@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { COMPONENT_REGISTRY, type BlockType } from '@/components/blocks/registry';
 
 // Helper para convertir Timestamps de Firebase a Date
 const TimestampSchema = z.preprocess((val: any) => {

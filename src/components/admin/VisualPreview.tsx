@@ -189,4 +189,6 @@ function BlockPreview({ type, props }: { type: string, props: any }) {
       </button>
     );
   }
+  return null;
+}
 

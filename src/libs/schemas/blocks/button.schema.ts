@@ -3,7 +3,7 @@ import { BaseBlockSchema } from './base.schema';
 
 export const ButtonSchema = BaseBlockSchema.extend({
   text: z.string().min(1),
-  url: z.string().url(),
+  url: z.string().url({ error: 'URL inválida' }),
   variant: z.enum(['primary', 'secondary']).default('primary'),
 });
 

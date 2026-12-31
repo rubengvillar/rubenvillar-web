@@ -23,7 +23,7 @@ export default function MenuManager({ initialNavigation, onSave }: Props) {
   };
 
   const createItem = (label: string, href: string, variant: NavItem['variant'] = 'link'): NavItem => ({
-    id: Math.random().toString(36).substr(2, 9),
+    id: Math.random().toString(36).substring(2, 9),
     label,
     href,
     variant,

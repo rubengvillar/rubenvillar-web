@@ -33,7 +33,7 @@ interface LandingPageData {
   slug: string;
   isActive: boolean;
   rows: RowInstance[];
-  meta?: {
+  meta: {
     title?: string;
     description?: string;
     socialTitle?: string;
