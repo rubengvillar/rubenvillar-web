@@ -1,5 +1,5 @@
 ---
-import { COMPONENT_REGISTRY } from './registry';
+import { COMPONENT_REGISTRY, type BlockType } from './registry';
 import { type Row } from '@/libs/schemas/landing/landing.schema';
 
 interface Props {
@@ -14,7 +14,8 @@ const { rows } = Astro.props;
     {row.columns.map((column) => (
       <div class={`col-span-12 md:col-span-${column.colSpanTablet || column.colSpan} lg:col-span-${column.colSpan || 12}`}>
         {column.blocks.map((block) => {
-          const RegistryItem = COMPONENT_REGISTRY[block.type];
+          const blockType = block.type as BlockType;
+          const RegistryItem = COMPONENT_REGISTRY[blockType];
           if (!RegistryItem) return null;
           const Component = RegistryItem.component;
           return <Component {...(block.props as any)} />;

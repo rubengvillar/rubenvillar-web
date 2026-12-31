@@ -15,14 +15,13 @@ interface ImportMeta {
 }
 
 // Cloudflare KVNamespace type definition for TypeScript
-declare global {
-  interface KVNamespace {
-    get(key: string, options?: { type?: 'json' | 'text' | 'blob' | 'arrayBuffer' }): Promise<any>;
-    put(key: string, value: string | ArrayBuffer | Blob | null, options?: { expirationTtl?: number; expiration?: number }): Promise<void>;
-    delete(key: string): Promise<void>;
-    list(options?: { prefix?: string; limit?: number; cursor?: string }): Promise<{ keys: Array<{ name: string; metadata?: Record<string, unknown> }>; cursor?: string }>;
-    getWithMetadata(key: string, options?: { type?: 'json' | 'text' | 'blob' | 'arrayBuffer' }): Promise<{ value: any; metadata: Record<string, unknown> | null } | null>;
-  }
+// Used in worker context where KV bindings are available
+interface KVNamespace {
+  get(key: string, options?: { type?: 'json' | 'text' | 'blob' | 'arrayBuffer' }): Promise<any>;
+  put(key: string, value: string | ArrayBuffer | Blob | null, options?: { expirationTtl?: number; expiration?: number }): Promise<void>;
+  delete(key: string): Promise<void>;
+  list(options?: { prefix?: string; limit?: number; cursor?: string }): Promise<{ keys: Array<{ name: string; metadata?: Record<string, unknown> }>; cursor?: string }>;
+  getWithMetadata(key: string, options?: { type?: 'json' | 'text' | 'blob' | 'arrayBuffer' }): Promise<{ value: any; metadata: Record<string, unknown> | null } | null>;
 }
 
 declare namespace App {
