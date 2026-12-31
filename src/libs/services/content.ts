@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, query, orderBy, limit } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc, addDoc, deleteDoc, query, orderBy, limit, where } from 'firebase/firestore';
 import { db } from '@/firebase/client';
 import { LandingPageSchema, type LandingPage } from '@/libs/schemas/landing/landing.schema';
 import { createKVService } from '@/libs/cloudflare/kv';
@@ -85,6 +85,87 @@ export async function getPageContent(pageId: string, kvBinding?: KVNamespace) {
     return result.data;
   } catch (error: any) {
     console.error(`Error detallado en getPageContent para ${pageId}:`, {
+      message: error?.message,
+      stack: error?.stack,
+    });
+    return null;
+  }
+}
+
+export async function getPageBySlug(slug: string, kvBinding?: KVNamespace) {
+  const cache = kvBinding ? createKVService(kvBinding) : null;
+  const cacheKey = `slug:${slug}`;
+
+  if (cache) {
+    try {
+      const cached = await cache.get<LandingPage>(cacheKey);
+      if (cached) return cached;
+    } catch (e) {
+      console.warn(`Error leyendo cache KV para slug ${slug}:`, e);
+    }
+  }
+
+  try {
+    if (import.meta.env.SSR && !import.meta.env.PUBLIC_FIREBASE_API_KEY) {
+      return null;
+    }
+
+    const q = query(collection(db, CONTENT_COL), where('slug', '==', slug), limit(1));
+    
+    const fetchPromise = getDocs(q);
+    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
+    
+    const snap = await Promise.race([fetchPromise, timeoutPromise]);
+    
+    if (!snap || snap.empty) {
+      console.warn(`No se encontró página con slug: ${slug}`);
+      return null;
+    }
+
+    const doc = snap.docs[0];
+    let data = doc.data() as Record<string, any>;
+    
+    const convertData = (obj: any): any => {
+      if (obj === null || typeof obj !== 'object') return obj;
+      if (obj.toDate && typeof obj.toDate === 'function') return obj.toDate();
+      if (Array.isArray(obj)) return obj.map(convertData);
+      return Object.keys(obj).reduce((acc: any, key: string) => {
+        acc[key] = convertData(obj[key]);
+        return acc;
+      }, {});
+    };
+    data = convertData(data);
+    
+    if (!data['rows'] && data['blocks']) {
+      data['rows'] = [{
+        id: 'migrated-row',
+        columns: [{
+          id: 'migrated-col',
+          colSpan: 12,
+          blocks: data['blocks']
+        }]
+      }];
+      delete data['blocks'];
+    }
+
+    const result = LandingPageSchema.safeParse({ ...data, id: doc.id });
+    
+    if (!result.success) {
+      console.error(`Error de validación Zod en página con slug ${slug}:`, result.error);
+      return null; 
+    }
+
+    if (cache) {
+      try {
+        await cache.set(cacheKey, result.data, CACHE_TTL);
+      } catch (e) {
+        console.warn(`Error escribiendo cache KV para slug ${slug}:`, e);
+      }
+    }
+
+    return result.data;
+  } catch (error: any) {
+    console.error(`Error detallado en getPageBySlug para ${slug}:`, {
       message: error?.message,
       stack: error?.stack,
     });

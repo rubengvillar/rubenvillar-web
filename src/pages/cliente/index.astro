@@ -3,10 +3,10 @@ export const prerender = false;
 
 import RootLayout from '@/layouts/Root.astro';
 import BlockRenderer from '@/components/blocks/BlockRenderer.astro';
-import { getPageContent } from '@/libs/services/content';
+import { getPageContent, getPageBySlug } from '@/libs/services/content';
 
 const user = Astro.locals.user;
-const page = await getPageContent('cliente-home').catch(() => null);
+const page = await getPageBySlug('cliente-home').catch(() => null);
 ---
 
 <RootLayout title={page?.title || 'Área de Cliente - Rubén Villar'} description="Portal privado para clientes de Rubén Villar.">

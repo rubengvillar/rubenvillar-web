@@ -72,6 +72,8 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
   const [previewMode, setPreviewMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [selectedBlockRef, setSelectedBlockRef] = useState<{ rowIndex: number, colIndex: number, blockIndex: number } | null>(null);
   const [selectedColRef, setSelectedColRef] = useState<{ rowIndex: number, colIndex: number } | null>(null);
+  const [activeDropColumn, setActiveDropColumn] = useState<{ rowIndex: number, colIndex: number } | null>(null);
+  const [selectedBlockType, setSelectedBlockType] = useState<string>('hero');
   
   const [isSaving, setIsSaving] = useState(false);
   
@@ -164,6 +166,23 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
   const handleBlockClick = (rowIndex: number, colIndex: number, blockIndex: number) => {
     setSelectedBlockRef({ rowIndex, colIndex, blockIndex });
     setShowEditBlockModal(true);
+  };
+
+  const handleBlockTypeSelect = (rowIndex: number, colIndex: number) => {
+    setActiveDropColumn({ rowIndex, colIndex });
+  };
+
+  const handleConfirmBlockType = (blockType: string) => {
+    if (activeDropColumn) {
+      addBlockToColumn(activeDropColumn.rowIndex, activeDropColumn.colIndex, blockType as any);
+    }
+    setActiveDropColumn(null);
+    setSelectedBlockType('hero');
+  };
+
+  const closeBlockTypeSelector = () => {
+    setActiveDropColumn(null);
+    setSelectedBlockType('hero');
   };
 
   const selectedBlock = selectedBlockRef ? pageData.rows[selectedBlockRef.rowIndex].columns[selectedBlockRef.colIndex].blocks[selectedBlockRef.blockIndex] : null;
@@ -277,6 +296,12 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
               onBlockClick={handleBlockClick}
               onColClick={handleColClick}
               viewport={previewMode}
+              onDropBlock={addBlockToColumn}
+              onBlockTypeSelect={activeDropColumn ? handleBlockTypeSelect : undefined}
+              isAddingBlock={!!activeDropColumn}
+              onBlockTypeChange={setSelectedBlockType}
+              activeDropColumn={activeDropColumn}
+              selectedBlockType={selectedBlockType}
             />
           </div>
         </div>
@@ -351,6 +376,30 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
               />
             </div>
             <Button className="w-full" onClick={() => setShowEditColModal(false)}>Confirmar</Button>
+          </div>
+        </Modal>
+      )}
+
+      {/* Modal Selector de Bloque Visual */}
+      {activeDropColumn && (
+        <Modal 
+          isOpen={true} 
+          onClose={closeBlockTypeSelector} 
+          title="Seleccionar tipo de bloque"
+        >
+          <div className="space-y-4">
+            <BlockTypeSelector 
+              selectedType={selectedBlockType}
+              onSelect={setSelectedBlockType}
+            />
+            <div className="flex justify-end gap-2 pt-4 border-t border-border">
+              <Button variant="outline" onClick={closeBlockTypeSelector}>
+                Cancelar
+              </Button>
+              <Button onClick={() => handleConfirmBlockType(selectedBlockType)}>
+                Añadir Bloque
+              </Button>
+            </div>
           </div>
         </Modal>
       )}

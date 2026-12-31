@@ -3,12 +3,12 @@ export const prerender = false;
 
 import RootLayout from '@/layouts/Root.astro';
 import BlockRenderer from '@/components/blocks/BlockRenderer.astro';
-import { getPageContent } from '@/libs/services/content';
+import { getPageContent, getPageBySlug } from '@/libs/services/content';
 
 const { slug } = Astro.params;
-const pageId = slug ? `cliente-${slug.replace(/\//g, '-')}` : 'cliente-home';
+const pageSlug = slug ? `cliente/${slug}` : 'cliente-home';
 
-const page = await getPageContent(pageId).catch(() => null);
+const page = await getPageBySlug(pageSlug).catch(() => null);
 
 if (!page) {
   return Astro.rewrite('/404');

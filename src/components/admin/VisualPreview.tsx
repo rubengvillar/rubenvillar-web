@@ -13,6 +13,12 @@ interface VisualPreviewProps {
   onBlockClick: (rowIndex: number, colIndex: number, blockIndex: number) => void;
   onColClick: (rowIndex: number, colIndex: number) => void;
   viewport?: 'desktop' | 'tablet' | 'mobile';
+  onDropBlock?: (rowIndex: number, colIndex: number, blockType: string) => void;
+  onBlockTypeSelect?: (rowIndex: number, colIndex: number) => void;
+  isAddingBlock?: boolean;
+  onBlockTypeChange?: (type: string) => void;
+  activeDropColumn?: { rowIndex: number, colIndex: number } | null;
+  selectedBlockType?: string;
 }
 
 export function VisualPreview({ rows, onBlockClick, onColClick, viewport = 'desktop' }: VisualPreviewProps) {
@@ -56,9 +62,23 @@ export function VisualPreview({ rows, onBlockClick, onColClick, viewport = 'desk
                       border border-dotted border-border/30 p-1 rounded min-h-[50px] relative group/col
                       cursor-pointer hover:bg-muted/10
                     `}
-                    onClick={(e) => { e.stopPropagation(); onColClick(rowIndex, colIndex); }}
+                    onClick={(e) => { e.stopPropagation(); onColClick?.(rowIndex, colIndex); }}
                   >
                     <div className="absolute -top-2 left-2 bg-muted text-[8px] px-1 rounded opacity-0 group-hover/col:opacity-100 transition-opacity">Col {column.colSpan}</div>
+                    
+                    {/* Botón para añadir bloque desde el editor visual integrado */}
+                    {onColClick && (
+                      <div className="absolute top-2 right-2 opacity-0 group-hover/col:opacity-100 transition-opacity z-10">
+                        <button
+                          onClick={(e) => { e.stopPropagation(); onBlockTypeSelect?.(rowIndex, colIndex); }}
+                          className="flex items-center justify-center w-7 h-7 bg-primary text-primary-foreground rounded-full shadow-md hover:scale-105 transition-transform"
+                          title="Añadir bloque"
+                        >
+                          +
+                        </button>
+                      </div>
+                    )}
+                    
                     {column.blocks.map((block: any, blockIndex: number) => (
                       <div 
                         key={block.id || blockIndex} 
@@ -74,6 +94,27 @@ export function VisualPreview({ rows, onBlockClick, onColClick, viewport = 'desk
                         <BlockPreview type={block.type} props={block.props} />
                       </div>
                     ))}
+                    
+                    {/* Estado vacío de columna */}
+                    {column.blocks.length === 0 && !onBlockTypeSelect && (
+                      <div className="flex-1 flex items-center justify-center text-muted-foreground text-xs">
+                        Arrastra bloques aquí
+                      </div>
+                    )}
+                    {column.blocks.length === 0 && onBlockTypeSelect && (
+                      <div className="flex-1 flex items-center justify-center text-muted-foreground text-xs">
+                        Click en el + para añadir bloques
+                      </div>
+                    )}
+                    
+                    {/* Indicador visual del tipo de bloque seleccionado */}
+                    {activeDropColumn && activeDropColumn.rowIndex === rowIndex && activeDropColumn.colIndex === colIndex && onBlockTypeChange && (
+                      <div className="absolute inset-0 border-2 border-dashed border-primary rounded p-1 flex items-center justify-center bg-primary/5 pointer-events-none">
+                        <span className="text-xs text-primary font-medium">
+                          Añadir: {selectedBlockType}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -158,6 +199,37 @@ function BlockPreview({ type, props }: { type: string, props: any }) {
   }
 
   if (type === 'column') {
+    return (
+      <div className={`flex-1 ${props.tailwindClasses || ''}`}>
+        {props.children}
+      </div>
+    );
+  }
+
+  if (type === 'title') {
+    const Tag = props.level || 'h2';
+    return (
+      <Tag className={`${props.tailwindClasses || ''}`}>
+        {props.text}
+      </Tag>
+    );
+  }
+
+  if (type === 'text') {
+    return (
+      <p className={`${props.tailwindClasses || ''}`}>
+        {props.content}
+      </p>
+    );
+  }
+
+  if (type === 'button') {
+    return (
+      <button className={`px-4 py-2 rounded font-medium ${props.variant === 'primary' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-800'} ${props.tailwindClasses || ''}`}>
+        {props.text}
+      </button>
+    );
+  }
     return (
       <div className={`flex-1 ${props.tailwindClasses || ''}`}>
         {props.children}
