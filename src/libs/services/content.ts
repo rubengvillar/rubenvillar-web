@@ -11,8 +11,12 @@ export async function getPageContent(pageId: string, kvBinding?: KVNamespace) {
   const cacheKey = `landing:${pageId}`;
 
   if (cache) {
-    const cached = await cache.get<LandingPage>(cacheKey);
-    if (cached) return cached;
+    try {
+      const cached = await cache.get<LandingPage>(cacheKey);
+      if (cached) return cached;
+    } catch (e) {
+      console.warn(`Error leyendo cache KV para ${pageId}:`, e);
+    }
   }
 
   try {
@@ -21,7 +25,17 @@ export async function getPageContent(pageId: string, kvBinding?: KVNamespace) {
     }
 
     const docRef = doc(db, CONTENT_COL, pageId);
-    const snap = await getDoc(docRef);
+    
+    // Agregar timeout explícito para operaciones Firestore en Workers
+    const fetchPromise = getDoc(docRef);
+    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
+    
+    const snap = await Promise.race([fetchPromise, timeoutPromise]);
+    
+    if (!snap) {
+      console.warn(`Timeout al leer documento ${pageId} desde Firestore`);
+      return null;
+    }
     
     if (!snap.exists()) return null;
 
@@ -61,7 +75,11 @@ export async function getPageContent(pageId: string, kvBinding?: KVNamespace) {
     }
 
     if (cache) {
-      await cache.set(cacheKey, result.data, CACHE_TTL);
+      try {
+        await cache.set(cacheKey, result.data, CACHE_TTL);
+      } catch (e) {
+        console.warn(`Error escribiendo cache KV para ${pageId}:`, e);
+      }
     }
 
     return result.data;
@@ -75,60 +93,117 @@ export async function getPageContent(pageId: string, kvBinding?: KVNamespace) {
 }
 
 export async function getAllPages(): Promise<LandingPage[]> {
-  const snap = await getDocs(collection(db, CONTENT_COL));
-  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<LandingPage, 'id'>) }));
+  try {
+    const fetchPromise = getDocs(collection(db, CONTENT_COL));
+    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
+    
+    const snap = await Promise.race([fetchPromise, timeoutPromise]);
+    
+    if (!snap) {
+      console.warn('Timeout al leer todas las páginas desde Firestore');
+      return [];
+    }
+    
+    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<LandingPage, 'id'>) }));
+  } catch (error) {
+    console.error('Error en getAllPages:', error);
+    return [];
+  }
 }
 
 export async function savePageContent(page: LandingPage, kvBinding?: KVNamespace) {
-  // Validar antes de guardar
-  LandingPageSchema.parse(page);
-  const docRef = doc(db, CONTENT_COL, page.id);
-  await setDoc(docRef, { ...page, updatedAt: new Date() }, { merge: true });
-  
-  if (kvBinding) {
-    await createKVService(kvBinding).delete(`landing:${page.id}`);
+  try {
+    LandingPageSchema.parse(page);
+    const docRef = doc(db, CONTENT_COL, page.id);
+    await setDoc(docRef, { ...page, updatedAt: new Date() }, { merge: true });
+    
+    if (kvBinding) {
+      try {
+        await createKVService(kvBinding).delete(`landing:${page.id}`);
+      } catch (e) {
+        console.warn(`Error borrando cache para ${page.id}:`, e);
+      }
+    }
+  } catch (error) {
+    console.error('Error en savePageContent:', error);
+    throw error;
   }
 }
 
 export async function savePageVersion(page: LandingPage) {
-    // Validar antes de guardar
+  try {
     LandingPageSchema.parse(page);
     const versionsCol = collection(db, CONTENT_COL, page.id, 'versions');
     await addDoc(versionsCol, { ...page, createdAt: new Date() });
+  } catch (error) {
+    console.error('Error en savePageVersion:', error);
+    throw error;
+  }
 }
 
 export async function getPageVersions(pageId: string): Promise<any[]> {
+  try {
     const versionsCol = collection(db, CONTENT_COL, pageId, 'versions');
     const q = query(versionsCol, orderBy('createdAt', 'desc'), limit(10));
     const snap = await getDocs(q);
     return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (error) {
+    console.error(`Error en getPageVersions para ${pageId}:`, error);
+    return [];
+  }
 }
 
 export async function deletePageVersion(pageId: string, versionId: string) {
+  try {
     const docRef = doc(db, CONTENT_COL, pageId, 'versions', versionId);
     await deleteDoc(docRef);
+  } catch (error) {
+    console.error(`Error en deletePageVersion para ${pageId}/${versionId}:`, error);
+    throw error;
+  }
 }
 
 export async function deletePage(pageId: string, kvBinding?: KVNamespace) {
+  try {
     const docRef = doc(db, CONTENT_COL, pageId);
     await deleteDoc(docRef);
     if (kvBinding) {
+      try {
         await createKVService(kvBinding).delete(`landing:${pageId}`);
+      } catch (e) {
+        console.warn(`Error borrando cache KV para ${pageId}:`, e);
+      }
     }
+  } catch (error) {
+    console.error(`Error en deletePage para ${pageId}:`, error);
+    throw error;
+  }
 }
 
 export async function createPage(page: LandingPage) {
-    // Validar antes de guardar
+  try {
     LandingPageSchema.parse(page);
     const docRef = doc(db, CONTENT_COL, page.id);
     await setDoc(docRef, { ...page, createdAt: new Date(), updatedAt: new Date() });
+  } catch (error) {
+    console.error('Error en createPage:', error);
+    throw error;
+  }
 }
 
 export async function updatePageRows(pageId: string, rows: LandingPage['rows'], kvBinding?: KVNamespace) {
-  // Validar bloques antes de actualizar
-  const docRef = doc(db, CONTENT_COL, pageId);
-  await updateDoc(docRef, { rows, updatedAt: new Date() });
-  if (kvBinding) {
-    await createKVService(kvBinding).delete(`landing:${pageId}`);
+  try {
+    const docRef = doc(db, CONTENT_COL, pageId);
+    await updateDoc(docRef, { rows, updatedAt: new Date() });
+    if (kvBinding) {
+      try {
+        await createKVService(kvBinding).delete(`landing:${pageId}`);
+      } catch (e) {
+        console.warn(`Error borrando cache KV para ${pageId}:`, e);
+      }
+    }
+  } catch (error) {
+    console.error(`Error en updatePageRows para ${pageId}:`, error);
+    throw error;
   }
 }
