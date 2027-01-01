@@ -1,7 +1,6 @@
 import { COMPONENT_REGISTRY } from '../blocks/registry';
 import { ReactButton as Button } from '@rubenvillar/design-system-astro';
 
-// Usamos componentes mockeados para evitar errores de importación directa de astro-components en React
 const Card = ({ children, className }: any) => <div className={`border rounded-lg shadow ${className}`}>{children}</div>;
 const CardHeader = ({ children }: any) => <div className="p-4 border-b">{children}</div>;
 const CardTitle = ({ children, className }: any) => <h3 className={`font-semibold ${className}`}>{children}</h3>;
@@ -21,7 +20,7 @@ interface VisualPreviewProps {
   selectedBlockType?: string;
 }
 
-export function VisualPreview({ rows, onBlockClick, onColClick, viewport = 'desktop' }: VisualPreviewProps) {
+export function VisualPreview({ rows, onBlockClick, onColClick, viewport = 'desktop', onBlockTypeSelect, activeDropColumn, selectedBlockType, onBlockTypeChange }: VisualPreviewProps) {
   const containerClasses = {
     desktop: 'w-full',
     tablet: 'max-w-3xl mx-auto',
@@ -66,11 +65,10 @@ export function VisualPreview({ rows, onBlockClick, onColClick, viewport = 'desk
                   >
                     <div className="absolute -top-2 left-2 bg-muted text-[8px] px-1 rounded opacity-0 group-hover/col:opacity-100 transition-opacity">Col {column.colSpan}</div>
                     
-                    {/* Botón para añadir bloque desde el editor visual integrado */}
-                    {onColClick && (
+                    {onBlockTypeSelect && (
                       <div className="absolute top-2 right-2 opacity-0 group-hover/col:opacity-100 transition-opacity z-10">
                         <button
-                          onClick={(e) => { e.stopPropagation(); onBlockTypeSelect?.(rowIndex, colIndex); }}
+                          onClick={(e) => { e.stopPropagation(); onBlockTypeSelect(rowIndex, colIndex); }}
                           className="flex items-center justify-center w-7 h-7 bg-primary text-primary-foreground rounded-full shadow-md hover:scale-105 transition-transform"
                           title="Añadir bloque"
                         >
@@ -95,7 +93,6 @@ export function VisualPreview({ rows, onBlockClick, onColClick, viewport = 'desk
                       </div>
                     ))}
                     
-                    {/* Estado vacío de columna */}
                     {column.blocks.length === 0 && !onBlockTypeSelect && (
                       <div className="flex-1 flex items-center justify-center text-muted-foreground text-xs">
                         Arrastra bloques aquí
@@ -107,7 +104,6 @@ export function VisualPreview({ rows, onBlockClick, onColClick, viewport = 'desk
                       </div>
                     )}
                     
-                    {/* Indicador visual del tipo de bloque seleccionado */}
                     {activeDropColumn && activeDropColumn.rowIndex === rowIndex && activeDropColumn.colIndex === colIndex && onBlockTypeChange && (
                       <div className="absolute inset-0 border-2 border-dashed border-primary rounded p-1 flex items-center justify-center bg-primary/5 pointer-events-none">
                         <span className="text-xs text-primary font-medium">
@@ -127,7 +123,6 @@ export function VisualPreview({ rows, onBlockClick, onColClick, viewport = 'desk
 }
 
 function BlockPreview({ type, props }: { type: string, props: any }) {
-  // Aquí replicamos visualmente los componentes de Astro en React
   if (type === 'hero') {
     const alignmentClasses = {
       left: 'text-left items-start',
@@ -230,37 +225,23 @@ function BlockPreview({ type, props }: { type: string, props: any }) {
       </button>
     );
   }
+
+  if (type === 'image') {
     return (
-      <div className={`flex-1 ${props.tailwindClasses || ''}`}>
-        {props.children}
-      </div>
+      <img src={props.src} alt={props.alt || ''} className={`${props.tailwindClasses || 'max-w-full h-auto'}`} />
     );
   }
 
-  if (type === 'title') {
-    const Tag = props.level || 'h2';
+  if (type === 'list') {
+    const ListTag = props.ordered ? 'ol' : 'ul';
     return (
-      <Tag className={`${props.tailwindClasses || ''}`}>
-        {props.text}
-      </Tag>
+      <ListTag className={`${props.tailwindClasses || ''}`}>
+        {props.items?.map((item: string, i: number) => (
+          <li key={i}>{item}</li>
+        ))}
+      </ListTag>
     );
   }
 
-  if (type === 'text') {
-    return (
-      <p className={`${props.tailwindClasses || ''}`}>
-        {props.content}
-      </p>
-    );
-  }
-
-  if (type === 'button') {
-    return (
-      <button className={`px-4 py-2 rounded font-medium ${props.variant === 'primary' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-800'} ${props.tailwindClasses || ''}`}>
-        {props.text}
-      </button>
-    );
-  }
   return null;
 }
-
