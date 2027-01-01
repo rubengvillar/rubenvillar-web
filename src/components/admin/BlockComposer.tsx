@@ -9,9 +9,9 @@ import { VersionHistoryModal } from './modals/VersionHistoryModal';
 import { savePageVersion } from '@/libs/services/content';
 import { BlockTypeSelector } from './BlockTypeSelector';
 
-interface BlockInstance {
+export interface BlockInstance {
   id: string;
-  type: keyof typeof COMPONENT_REGISTRY;
+  type: string;
   props: any;
 }
 
