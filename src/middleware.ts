@@ -10,6 +10,28 @@ const PUBLIC_ROUTES = ["/login", "/login/", "/api/auth/session", "/api/auth/sess
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
   
+  // Inyectar variables de entorno de Cloudflare en import.meta.env si existen
+  // Esto permite que el SDK de Firebase (client.ts) las encuentre en tiempo de ejecución
+  const runtimeEnv = (context.locals as any).runtime?.env;
+  if (runtimeEnv) {
+    const firebaseVars = [
+      'PUBLIC_FIREBASE_API_KEY',
+      'PUBLIC_FIREBASE_AUTH_DOMAIN',
+      'PUBLIC_FIREBASE_PROJECT_ID',
+      'PUBLIC_FIREBASE_STORAGE_BUCKET',
+      'PUBLIC_FIREBASE_MESSAGING_SENDER_ID',
+      'PUBLIC_FIREBASE_APP_ID'
+    ];
+    
+    firebaseVars.forEach(v => {
+      if (runtimeEnv[v]) {
+        (import.meta.env as any)[v] = runtimeEnv[v];
+        // También inyectar en globalThis para que módulos que lean de forma global lo encuentren
+        (globalThis as any)[v] = runtimeEnv[v];
+      }
+    });
+  }
+
   // Si es una ruta pública o de la API de auth, permitir sin verificar sesión
   if (PUBLIC_ROUTES.includes(pathname)) {
     return next();

@@ -3,20 +3,60 @@ import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
 import { getAuth, connectAuthEmulator } from "firebase/auth";
 import { getStorage, connectStorageEmulator } from "firebase/storage";
 
-const firebaseConfig = {
-  apiKey: import.meta.env.PUBLIC_FIREBASE_API_KEY,
-  authDomain: import.meta.env.PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.PUBLIC_FIREBASE_APP_ID,
+let _app: any;
+let _db: any;
+let _auth: any;
+let _storage: any;
+
+export const getFirebaseApp = () => {
+  if (_app) return _app;
+  
+  const config = {
+    apiKey: (globalThis as any).PUBLIC_FIREBASE_API_KEY || import.meta.env.PUBLIC_FIREBASE_API_KEY,
+    authDomain: (globalThis as any).PUBLIC_FIREBASE_AUTH_DOMAIN || import.meta.env.PUBLIC_FIREBASE_AUTH_DOMAIN,
+    projectId: (globalThis as any).PUBLIC_FIREBASE_PROJECT_ID || import.meta.env.PUBLIC_FIREBASE_PROJECT_ID,
+    storageBucket: (globalThis as any).PUBLIC_FIREBASE_STORAGE_BUCKET || import.meta.env.PUBLIC_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: (globalThis as any).PUBLIC_FIREBASE_MESSAGING_SENDER_ID || import.meta.env.PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+    appId: (globalThis as any).PUBLIC_FIREBASE_APP_ID || import.meta.env.PUBLIC_FIREBASE_APP_ID,
+  };
+
+  const apps = getApps();
+  _app = !apps.length ? initializeApp(config) : apps[0];
+  return _app;
 };
 
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+// Getters exportados para inicialización perezosa
+export const getDb = () => _db || (_db = getFirestore(getFirebaseApp()));
+export const getAuth = () => _auth || (_auth = getAuth(getFirebaseApp()));
+export const getStorage = () => _storage || (_storage = getStorage(getFirebaseApp()));
 
-export const db = getFirestore(app);
-export const auth = getAuth(app);
-export const storage = getStorage(app);
+// Proxies para compatibilidad hacia atrás: permiten usar `db`, `auth`, `storage` directamente
+// inicializándose de forma diferida (lazy) en el primer acceso en lugar de en el tiempo de carga del módulo.
+export const db = new Proxy({} as any, {
+  get: (target, prop) => {
+    const instance = getDb();
+    const val = (instance as any)[prop];
+    return typeof val === 'function' ? val.bind(instance) : val;
+  }
+});
+
+export const auth = new Proxy({} as any, {
+  get: (target, prop) => {
+    const instance = getAuth();
+    const val = (instance as any)[prop];
+    return typeof val === 'function' ? val.bind(instance) : val;
+  }
+});
+
+export const storage = new Proxy({} as any, {
+  get: (target, prop) => {
+    const instance = getStorage();
+    const val = (instance as any)[prop];
+    return typeof val === 'function' ? val.bind(instance) : val;
+  }
+});
+
+
 
 // Soporte opcional para emuladores locales
 if (import.meta.env.DEV && import.meta.env.PUBLIC_USE_EMULATORS === 'true') {
