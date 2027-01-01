@@ -10,26 +10,41 @@ const PUBLIC_ROUTES = ["/login", "/login/", "/api/auth/session", "/api/auth/sess
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
   
-  // Inyectar variables de entorno de Cloudflare en import.meta.env si existen
-  // Esto permite que el SDK de Firebase (client.ts) las encuentre en tiempo de ejecución
-  const runtimeEnv = (context.locals as any).runtime?.env;
-  if (runtimeEnv) {
-    const firebaseVars = [
-      'PUBLIC_FIREBASE_API_KEY',
-      'PUBLIC_FIREBASE_AUTH_DOMAIN',
-      'PUBLIC_FIREBASE_PROJECT_ID',
-      'PUBLIC_FIREBASE_STORAGE_BUCKET',
-      'PUBLIC_FIREBASE_MESSAGING_SENDER_ID',
-      'PUBLIC_FIREBASE_APP_ID'
-    ];
+  // Inyectar variables de entorno de Cloudflare en globalThis para que Firebase las lea
+  // En Astro v6, intentamos obtener los bindings de forma segura.
+  const firebaseVars = [
+    'PUBLIC_FIREBASE_API_KEY',
+    'PUBLIC_FIREBASE_AUTH_DOMAIN',
+    'PUBLIC_FIREBASE_PROJECT_ID',
+    'PUBLIC_FIREBASE_STORAGE_BUCKET',
+    'PUBLIC_FIREBASE_MESSAGING_SENDER_ID',
+    'PUBLIC_FIREBASE_APP_ID'
+  ];
+
+  try {
+    // Intentar obtener de context.runtime.env (si no lanza el error de "removed")
+    // O intentar obtener del objeto global que Cloudflare inyecta
+    const runtime = (context as any).locals?.runtime;
     
-    firebaseVars.forEach(v => {
-      if (runtimeEnv[v]) {
-        (import.meta.env as any)[v] = runtimeEnv[v];
-        // También inyectar en globalThis para que módulos que lean de forma global lo encuentren
-        (globalThis as any)[v] = runtimeEnv[v];
-      }
-    });
+    // NOTA: Si Astro v6 dice que se use 'cloudflare:workers', usualmente es para 
+    // variables de entorno estándar. Aquí intentamos un acceso seguro.
+    const env = runtime?.env || (globalThis as any);
+
+    if (env) {
+      firebaseVars.forEach(v => {
+        if (env[v] && typeof env[v] === 'string') {
+          (globalThis as any)[v] = env[v];
+          // Intentar inyectar en import.meta.env para componentes que lo usen
+          try {
+             if (!(import.meta.env as any)[v]) {
+               (import.meta.env as any)[v] = env[v];
+             }
+          } catch(e) {}
+        }
+      });
+    }
+  } catch (e) {
+    // Silenciamos si falla el acceso a runtime.env para evitar bucles de error
   }
 
   // Si es una ruta pública o de la API de auth, permitir sin verificar sesión
@@ -41,12 +56,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const isAdminRoute = ADMIN_ROUTES.some(route => pathname.startsWith(route));
   const isClientRoute = CLIENT_ROUTES.some(route => pathname.startsWith(route));
 
-
   if (token) {
     try {
+      const projectId = (globalThis as any).PUBLIC_FIREBASE_PROJECT_ID || import.meta.env.PUBLIC_FIREBASE_PROJECT_ID;
+      
       const { payload } = await jwtVerify(token, JWKS, {
-        issuer: `https://securetoken.google.com/${import.meta.env["PUBLIC_FIREBASE_PROJECT_ID"]}`,
-        audience: import.meta.env["PUBLIC_FIREBASE_PROJECT_ID"],
+        issuer: `https://securetoken.google.com/${projectId}`,
+        audience: projectId,
       });
 
       context.locals.user = {

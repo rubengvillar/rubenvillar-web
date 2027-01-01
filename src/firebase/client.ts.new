@@ -1,0 +1,117 @@
+import { initializeApp, getApps, getApp } from "firebase/app";
+import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
+import { getAuth, connectAuthEmulator } from "firebase/auth";
+import { getStorage, connectStorageEmulator } from "firebase/storage";
+
+let _app: any;
+let _db: any;
+let _auth: any;
+let _storage: any;
+
+/**
+ * Obtiene la configuración de Firebase desde el entorno.
+ * Prioriza globalThis (inyectado por el middleware en runtime) sobre import.meta.env (compilado).
+ */
+const getFirebaseConfig = () => {
+  return {
+    apiKey: (globalThis as any).PUBLIC_FIREBASE_API_KEY || import.meta.env.PUBLIC_FIREBASE_API_KEY,
+    authDomain: (globalThis as any).PUBLIC_FIREBASE_AUTH_DOMAIN || import.meta.env.PUBLIC_FIREBASE_AUTH_DOMAIN,
+    projectId: (globalThis as any).PUBLIC_FIREBASE_PROJECT_ID || import.meta.env.PUBLIC_FIREBASE_PROJECT_ID,
+    storageBucket: (globalThis as any).PUBLIC_FIREBASE_STORAGE_BUCKET || import.meta.env.PUBLIC_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: (globalThis as any).PUBLIC_FIREBASE_MESSAGING_SENDER_ID || import.meta.env.PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+    appId: (globalThis as any).PUBLIC_FIREBASE_APP_ID || import.meta.env.PUBLIC_FIREBASE_APP_ID,
+  };
+};
+
+export const getFirebaseApp = () => {
+  if (_app) return _app;
+  
+  const config = getFirebaseConfig();
+
+  // Si no hay API Key, no podemos inicializar. 
+  // Retornamos null y dejamos que los Proxies manejen el reintento.
+  if (!config.apiKey) {
+    console.warn("Firebase: API Key not found. Initialization deferred.");
+    return null;
+  }
+
+  const apps = getApps();
+  _app = !apps.length ? initializeApp(config) : apps[0];
+  return _app;
+};
+
+// Getters exportados para inicialización perezosa
+export const getDb = () => {
+  const app = getFirebaseApp();
+  if (!app) return null;
+  return _db || (_db = getFirestore(app));
+};
+
+export const getAuth = () => {
+  const app = getFirebaseApp();
+  if (!app) return null;
+  return _auth || (_auth = getAuth(app));
+};
+
+export const getStorage = () => {
+  const app = getFirebaseApp();
+  if (!app) return null;
+  return _storage || (_storage = getStorage(app));
+};
+
+/**
+ * Proxies para compatibilidad hacia atrás.
+ * Permiten usar 'db', 'auth' y 'storage' como si fueran constantes, 
+ * pero se inicializan solo cuando se accede a alguna propiedad por primera vez.
+ */
+export const db = new Proxy({} as any, {
+  get: (target, prop) => {
+    const instance = getDb();
+    if (!instance) {
+      // Si se intenta acceder a una propiedad antes de que Firebase esté listo,
+      // lanzamos un error descriptivo en lugar de devolver undefined.
+      throw new Error(`Firebase Firestore accessed before initialization. Check environment variables.`);
+    }
+    const val = (instance as any)[prop];
+    return typeof val === 'function' ? val.bind(instance) : val;
+  }
+});
+
+export const auth = new Proxy({} as any, {
+  get: (target, prop) => {
+    const instance = getAuth();
+    if (!instance) {
+      throw new Error(`Firebase Auth accessed before initialization.`);
+    }
+    const val = (instance as any)[prop];
+    return typeof val === 'function' ? val.bind(instance) : val;
+  }
+});
+
+export const storage = new Proxy({} as any, {
+  get: (target, prop) => {
+    const instance = getStorage();
+    if (!instance) {
+      throw new Error(`Firebase Storage accessed before initialization.`);
+    }
+    const val = (instance as any)[prop];
+    return typeof val === 'function' ? val.bind(instance) : val;
+  }
+});
+
+// Soporte opcional para emuladores locales
+if (import.meta.env.DEV && import.meta.env.PUBLIC_USE_EMULATORS === 'true') {
+  try {
+    const firebaseDb = getDb();
+    const firebaseAuth = getAuth();
+    const firebaseStorage = getStorage();
+    
+    if (firebaseDb) connectFirestoreEmulator(firebaseDb, '127.0.0.1', 8081);
+    if (firebaseAuth) connectAuthEmulator(firebaseAuth, 'http://127.0.0.1:9099');
+    if (firebaseStorage) connectStorageEmulator(firebaseStorage, '127.0.0.1', 9199);
+    
+    console.log('Firebase Emulators connected');
+  } catch (e) {
+    console.warn('Firebase Emulators connection failed:', e);
+  }
+}
