@@ -3,25 +3,17 @@ export const prerender = false;
 
 import AdminLayout from '@/layouts/AdminLayout.astro';
 import BlockComposer from '@/components/admin/BlockComposer';
-import { getPageContent, getPageBySlug, savePageContent } from '@/libs/services/content';
+import { getPageContent, savePageContent } from '@/libs/services/content';
 
 const { pageId } = Astro.params;
-let page = pageId ? await getPageBySlug(pageId) : null;
-
-// Fallback: si no existe por slug, probamos por ID
-if (!page && pageId) {
-  page = await getPageContent(pageId).catch(() => null);
-}
+const page = pageId ? await getPageContent(pageId) : null;
 
 if (!page) {
-  if (pageId) {
-    throw new Error(`Página no encontrada. Verifica el slug: ${pageId}`);
-  }
-  page = null;
+  throw new Error(`Página no encontrada. Verifica el ID: ${pageId}`);
 }
 ---
 
-<AdminLayout title={`Editando: ${page?.title || 'Página'}`}>
+<AdminLayout title={`Editando: ${page.title}`}>
   <div class="max-w-7xl mx-auto px-4 py-8">
     <BlockComposer 
         client:load 
