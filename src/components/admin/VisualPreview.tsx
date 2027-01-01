@@ -13,11 +13,18 @@ interface VisualPreviewProps {
   onColClick: (rowIndex: number, colIndex: number) => void;
   viewport?: 'desktop' | 'tablet' | 'mobile';
   onDropBlock?: (rowIndex: number, colIndex: number, blockType: string) => void;
-  onBlockTypeSelect?: (rowIndex: number, colIndex: number) => void;
-  isAddingBlock?: boolean;
-  onBlockTypeChange?: (type: string) => void;
+  previewMode?: 'desktop' | 'tablet' | 'mobile';
+  setPreviewMode?: (mode: 'desktop' | 'tablet' | 'mobile') => void;
+  hoveredRow?: number | null;
+  hoveredCol?: number | null;
+  onAddRow?: () => void;
+  onAddColumn?: (rowIndex: number) => void;
+  onAddBlock?: (rowIndex: number, colIndex: number, blockType: string) => void;
   activeDropColumn?: { rowIndex: number, colIndex: number } | null;
   selectedBlockType?: string;
+  setSelectedBlockType?: (type: string) => void;
+  setShowBlockSelector?: (show: boolean) => void;
+  removeRow?: (rowIndex: number) => void;
 }
 
 export function VisualPreview({ rows, onBlockClick, onColClick, viewport = 'desktop', onBlockTypeSelect, activeDropColumn, selectedBlockType, onBlockTypeChange }: VisualPreviewProps) {
@@ -44,75 +51,89 @@ export function VisualPreview({ rows, onBlockClick, onColClick, viewport = 'desk
         {rows.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-40 text-muted-foreground">
             <p className="text-xl font-medium">La página está vacía</p>
-            <p>Añade filas y columnas desde el panel lateral</p>
+            <button 
+              onClick={() => onAddRow?.()}
+              className="mt-4 px-4 py-2 border border-primary text-primary rounded hover:bg-primary/5"
+            >
+              + Añadir fila
+            </button>
           </div>
         ) : (
           <div className="flex flex-col gap-8 p-4">
             {rows.map((row, rowIndex) => (
-              <div key={row.id || rowIndex} className="grid grid-cols-12 gap-4 border border-dashed border-border/40 p-2 rounded-lg relative group/row">
-                <div className="absolute -top-3 -left-3 bg-muted text-[8px] uppercase font-bold px-1 rounded opacity-0 group-hover/row:opacity-100 transition-opacity">Fila {rowIndex + 1}</div>
-                {row.columns.map((column: any, colIndex: number) => (
-                  <div 
-                    key={column.id || colIndex} 
-                    className={`
-                      col-span-12 
-                      md:col-span-${column.colSpanTablet || column.colSpan || 12} 
-                      lg:col-span-${column.colSpan || 12}
-                      border border-dotted border-border/30 p-1 rounded min-h-[50px] relative group/col
-                      cursor-pointer hover:bg-muted/10
-                    `}
-                    onClick={(e) => { e.stopPropagation(); onColClick?.(rowIndex, colIndex); }}
-                  >
-                    <div className="absolute -top-2 left-2 bg-muted text-[8px] px-1 rounded opacity-0 group-hover/col:opacity-100 transition-opacity">Col {column.colSpan}</div>
-                    
-                    {onBlockTypeSelect && (
-                      <div className="absolute top-2 right-2 opacity-0 group-hover/col:opacity-100 transition-opacity z-10">
+              <div 
+                key={row.id || rowIndex} 
+                className="border border-dashed border-border/40 p-2 rounded-lg relative group/row"
+                onMouseEnter={() => setHoveredRow?.(rowIndex)}
+                onMouseLeave={() => setHoveredRow?.(null)}
+              >
+                <div className="grid grid-cols-12 gap-4">
+                  {row.columns.map((column: any, colIndex: number) => (
+                    <div
+                      key={column.id || colIndex}
+                      className={`
+                        col-span-12 
+                        md:col-span-${column.colSpanTablet || column.colSpan || 12} 
+                        lg:col-span-${column.colSpan || 12}
+                        border border-dotted border-border/30 p-1 rounded min-h-[50px] relative group/col
+                        cursor-pointer hover:bg-muted/10
+                      `}
+                      onClick={(e) => { e.stopPropagation(); onColClick?.(rowIndex, colIndex); }}
+                      onMouseEnter={() => { setHoveredCol?.(colIndex); onAddColumn?.(rowIndex); }}
+                      onMouseLeave={() => setHoveredCol?.(null)}
+                    >
+                      {/* Botón añadir bloque al hover */}
+                      {hoveredRow === rowIndex && (
                         <button
-                          onClick={(e) => { e.stopPropagation(); onBlockTypeSelect(rowIndex, colIndex); }}
-                          className="flex items-center justify-center w-7 h-7 bg-primary text-primary-foreground rounded-full shadow-md hover:scale-105 transition-transform"
+                          onClick={(e) => { e.stopPropagation(); setShowBlockSelector?.(true); setActiveDropColumn?.({ rowIndex, colIndex }); }}
+                          className="absolute top-2 right-2 w-6 h-6 bg-primary text-primary-foreground rounded-full shadow-md hover:scale-105 transition-transform text-xs font-bold"
                           title="Añadir bloque"
                         >
                           +
                         </button>
-                      </div>
-                    )}
-                    
-                    {column.blocks.map((block: any, blockIndex: number) => (
-                      <div 
-                        key={block.id || blockIndex} 
-                        className="group relative cursor-pointer hover:ring-2 hover:ring-primary hover:ring-inset transition-all mb-2 last:mb-0"
-                        onClick={(e) => { e.stopPropagation(); onBlockClick(rowIndex, colIndex, blockIndex); }}
-                      >
-                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex gap-2">
-                          <div className="bg-primary text-primary-foreground text-[10px] font-bold px-2 py-0.5 rounded shadow-sm">
-                            {block.type.toUpperCase()}
+                      )}
+                      
+                      {column.blocks.map((block: any, blockIndex: number) => (
+                        <div
+                          key={block.id || blockIndex}
+                          className="group relative cursor-pointer hover:ring-2 hover:ring-primary hover:ring-inset transition-all mb-2 last:mb-0"
+                          onClick={(e) => { e.stopPropagation(); onBlockClick(rowIndex, colIndex, blockIndex); }}
+                        >
+                          <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                            <div className="bg-primary text-primary-foreground text-[10px] font-bold px-2 py-0.5 rounded">
+                              {block.type.toUpperCase()}
+                            </div>
                           </div>
+                          <BlockPreview type={block.type} props={block.props} />
                         </div>
-                        
-                        <BlockPreview type={block.type} props={block.props} />
-                      </div>
-                    ))}
-                    
-                    {column.blocks.length === 0 && !onBlockTypeSelect && (
-                      <div className="flex-1 flex items-center justify-center text-muted-foreground text-xs">
-                        Arrastra bloques aquí
-                      </div>
-                    )}
-                    {column.blocks.length === 0 && onBlockTypeSelect && (
-                      <div className="flex-1 flex items-center justify-center text-muted-foreground text-xs">
-                        Click en el + para añadir bloques
-                      </div>
-                    )}
-                    
-                    {activeDropColumn && activeDropColumn.rowIndex === rowIndex && activeDropColumn.colIndex === colIndex && onBlockTypeChange && (
-                      <div className="absolute inset-0 border-2 border-dashed border-primary rounded p-1 flex items-center justify-center bg-primary/5 pointer-events-none">
-                        <span className="text-xs text-primary font-medium">
-                          Añadir: {selectedBlockType}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                ))}
+                      ))}
+                      
+                      {column.blocks.length === 0 && (
+                        <div className="flex-1 flex items-center justify-center text-muted-foreground text-xs">
+                          Empty col
+                        </div>
+                      )}
+                      
+                      {/* Indicador tipo de bloqueSeleccionado */}
+                      {activeDropColumn?.rowIndex === rowIndex && activeDropColumn?.colIndex === colIndex && onBlockTypeChange && (
+                        <div className="absolute inset-0 border-2 border-dashed border-primary rounded p-1 flex items-center justify-center bg-primary/5 pointer-events-none">
+                          <span className="text-xs text-primary font-medium">Añadir: {selectedBlockType}</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                
+                {/* Botón eliminar fila al hover */}
+                {hoveredRow === rowIndex && (
+                  <button
+                    onClick={() => removeRow?.(rowIndex)}
+                    className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full shadow-md hover:scale-105 transition-transform text-xs font-bold"
+                    title="Eliminar fila"
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
             ))}
           </div>
