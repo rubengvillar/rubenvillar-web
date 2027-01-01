@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { COMPONENT_REGISTRY } from '../blocks/registry';
 import { ReactButton as Button } from '@rubenvillar/design-system-astro';
 import { PropertyEditor } from './PropertyEditor';
@@ -7,6 +7,7 @@ import { Modal } from './modals/Modal';
 import { SeoEditorModal } from './modals/SeoEditorModal';
 import { VersionHistoryModal } from './modals/VersionHistoryModal';
 import { savePageVersion } from '@/libs/services/content';
+import { BlockTypeSelector } from './BlockTypeSelector';
 
 interface BlockInstance {
   id: string;
@@ -186,7 +187,23 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
   };
 
   const selectedBlock = selectedBlockRef ? pageData.rows[selectedBlockRef.rowIndex].columns[selectedBlockRef.colIndex].blocks[selectedBlockRef.blockIndex] : null;
+
+  const handleConfirmBlockType = (blockType: string) => {
+    if (activeDropColumn) {
+      addBlockToColumn(activeDropColumn.rowIndex, activeDropColumn.colIndex, blockType as any);
+    }
+    setActiveDropColumn(null);
+    setSelectedBlockType('hero');
+  };
+
+  const closeBlockTypeSelector = () => {
+    setActiveDropColumn(null);
+    setSelectedBlockType('hero');
+  };
+
+  const selectedBlock = selectedBlockRef ? pageData.rows[selectedBlockRef.rowIndex].columns[selectedBlockRef.colIndex].blocks[selectedBlockRef.blockIndex] : null;
   const selectedCol = selectedColRef ? pageData.rows[selectedColRef.rowIndex].columns[selectedColRef.colIndex] : null;
+  const blockTypes = useMemo(() => Object.keys(COMPONENT_REGISTRY) as Array<keyof typeof COMPONENT_REGISTRY>, []);
 
   return (
     <div className="flex flex-col gap-6">
@@ -317,26 +334,11 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
           title={`Editar Bloque: ${selectedBlock.type}`}
         >
           <div className="space-y-6">
-            <div className="space-y-3">
-  <label className="text-xs font-medium text-muted-foreground block">Tipo de Bloque</label>
-  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-    {blockTypes.map(type => (
-      <button
-        key={type}
-        onClick={() => onSelect(type)}
-        className={`
-          p-3 border-2 rounded-lg transition-all text-xs text-left
-          ${selectedType === type 
-            ? 'border-primary bg-primary/5 shadow-sm' 
-            : 'border-dashed border-border hover:border-primary/50 hover:bg-muted/30'
-          }
-        `}
-      >
-        <span className="font-medium block">{type}</span>
-      </button>
-    ))}
-  </div>
-</div>
+            <PropertyEditor 
+              schema={COMPONENT_REGISTRY[selectedBlock.type].schema as any} 
+              props={selectedBlock.props}
+              onChange={(newProps) => updateBlockProps(selectedBlockRef.rowIndex, selectedBlockRef.colIndex, selectedBlockRef.blockIndex, newProps)}
+            />
             <div className="flex justify-between pt-6 border-t border-border">
               <Button variant="destructive" size="sm" onClick={() => removeBlock(selectedBlockRef.rowIndex, selectedBlockRef.colIndex, selectedBlockRef.blockIndex)}>
                 Eliminar Bloque
