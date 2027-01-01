@@ -187,21 +187,6 @@ export default function BlockComposer({ initialPageData, onSave }: Props) {
   };
 
   const selectedBlock = selectedBlockRef ? pageData.rows[selectedBlockRef.rowIndex].columns[selectedBlockRef.colIndex].blocks[selectedBlockRef.blockIndex] : null;
-
-  const handleConfirmBlockType = (blockType: string) => {
-    if (activeDropColumn) {
-      addBlockToColumn(activeDropColumn.rowIndex, activeDropColumn.colIndex, blockType as any);
-    }
-    setActiveDropColumn(null);
-    setSelectedBlockType('hero');
-  };
-
-  const closeBlockTypeSelector = () => {
-    setActiveDropColumn(null);
-    setSelectedBlockType('hero');
-  };
-
-  const selectedBlock = selectedBlockRef ? pageData.rows[selectedBlockRef.rowIndex].columns[selectedBlockRef.colIndex].blocks[selectedBlockRef.blockIndex] : null;
   const selectedCol = selectedColRef ? pageData.rows[selectedColRef.rowIndex].columns[selectedColRef.colIndex] : null;
   const blockTypes = useMemo(() => Object.keys(COMPONENT_REGISTRY) as Array<keyof typeof COMPONENT_REGISTRY>, []);
 
