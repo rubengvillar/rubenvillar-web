@@ -9,7 +9,17 @@ const { pageId } = Astro.params;
 const page = pageId ? await getPageContent(pageId) : null;
 
 if (!page) {
-  throw new Error(`Página no encontrada. Verifica el ID: ${pageId}`);
+  // Registrar el error en el servidor para debugging
+  console.error(`Página no encontrada para ID: ${pageId}`);
+  
+  // Si es un usuario admin autenticado, mostrar un mensaje más amigable
+  if (Astro.locals.user?.role === 'admin') {
+    throw new Error(`Página no encontrada: ${pageId}.<br>Verifica que el ID sea correcto en Firestore.
+    <br><a href="/admin/">Volver al panel de administración</a>`);
+  }
+  
+  // Redirigir a login si no está autenticado
+  return Astro.redirect('/login/');
 }
 ---
 
