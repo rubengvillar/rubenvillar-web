@@ -3,19 +3,25 @@ export const prerender = false;
 
 import AdminLayout from '@/layouts/AdminLayout.astro';
 import BlockComposer from '@/components/admin/BlockComposer';
-import { getPageContent, savePageContent } from '@/libs/services/content';
+import { getPageContent, getPageBySlug, savePageContent } from '@/libs/services/content';
 
 const { pageId } = Astro.params;
-const page = pageId ? await getPageContent(pageId) : null;
+let page = pageId ? await getPageBySlug(pageId) : null;
 
-// DEBUG TEMPORAL: Esto nos permitirá ver si 'page' es null por un error o porque no existe
+// Fallback: si no existe por slug, probamos por ID
+if (!page && pageId) {
+  page = await getPageContent(pageId).catch(() => null);
+}
+
 if (!page) {
-    // Si page es null, esto mostrará el error en el navegador o logs en lugar de ir al 404
-    throw new Error(`DEBUG: No se pudo cargar la página ${pageId}. Verifica los logs de Cloudflare.`);
+  if (pageId) {
+    throw new Error(`Página no encontrada. Verifica el slug: ${pageId}`);
+  }
+  page = null;
 }
 ---
 
-<AdminLayout title={`Editando: ${page.title}`}>
+<AdminLayout title={`Editando: ${page?.title || 'Página'}`}>
   <div class="max-w-7xl mx-auto px-4 py-8">
     <BlockComposer 
         client:load 
