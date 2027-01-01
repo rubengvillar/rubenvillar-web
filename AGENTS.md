@@ -4,6 +4,11 @@
 
 Este documento establece las reglas obligatorias de ingeniería, arquitectura, seguridad, calidad y coordinación para todos los agentes que trabajen en **rubenvillar.online**.
 
+**Nota importante sobre comandos en PowerShell en Windows:**
+- Usar siempre `;` como separador de comandos, nunca `&&`.
+- Ejemplo correcto: `cd /path ; git status ; npm run build`
+- Para cadenas con éxito, usar: `git add .; if ($?) { git commit -m "msg" }`
+
 El objetivo es mantener, reconstruir, mejorar y ampliar el sitio web existente sin perder funcionalidades, información, integraciones ni comportamientos existentes.
 
 Los agentes deben trabajar sobre el proyecto real, comprender su estado actual y fundamentar sus decisiones en el código, la documentación y la evidencia disponible.
