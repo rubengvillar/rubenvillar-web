@@ -20,7 +20,16 @@ export async function getPageContent(pageId: string, kvBinding?: KVNamespace) {
   }
 
   try {
-    if (import.meta.env.SSR && !import.meta.env.PUBLIC_FIREBASE_API_KEY) {
+    // NOTA: Firebase client SDK funciona en Workers solo si las secrets están configuradas
+    // Si no hay API Key, intenta con KV directamente si está disponible
+    if (!import.meta.env.PUBLIC_FIREBASE_API_KEY && kvBinding) {
+      try {
+        const cached = await cache.get<LandingPage>(cacheKey);
+        if (cached) return cached;
+      } catch (e) {
+        console.warn(`Error leyendo cache KV para ${pageId}:`, e);
+      }
+      console.warn(`Firebase no configurado (missing PUBLIC_FIREBASE_API_KEY). Para usar Firestore, configura las secrets en Cloudflare Workers.`);
       return null;
     }
 
